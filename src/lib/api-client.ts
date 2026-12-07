@@ -70,16 +70,22 @@ apiClient.interceptors.request.use((config) => {
 export function getApiErrorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as
-      | { message?: string | string[]; error?: string }
+      | { message?: string | string[]; error?: string; code?: string }
       | undefined;
-    if (Array.isArray(data?.message) && data.message.length > 0) {
-      return data.message[0];
-    }
-    if (typeof data?.message === 'string' && data.message.trim().length > 0) {
-      return data.message;
-    }
-    if (typeof data?.error === 'string' && data.error.trim().length > 0) {
-      return data.error;
+    const rawMessage =
+      Array.isArray(data?.message) && data.message.length > 0
+        ? data.message[0]
+        : typeof data?.message === 'string' && data.message.trim().length > 0
+          ? data.message
+          : typeof data?.error === 'string' && data.error.trim().length > 0
+            ? data.error
+            : null;
+
+    if (rawMessage) {
+      if (data?.code && !rawMessage.includes(data.code)) {
+        return `${rawMessage} (${data.code})`;
+      }
+      return rawMessage;
     }
     if (error.code === 'ECONNABORTED') {
       return 'Request timed out. Please check your connection and try again.';

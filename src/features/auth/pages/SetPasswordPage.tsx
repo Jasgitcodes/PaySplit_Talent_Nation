@@ -41,7 +41,7 @@ interface LocationState {
 export function SetPasswordPage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const { setSession } = useAuth();
+  const { setSession, refreshMe } = useAuth();
   const state = (location.state as LocationState | null) ?? {};
 
   const setupToken = state.setupToken ?? tokenStorage.getSetupToken() ?? '';
@@ -90,7 +90,14 @@ export function SetPasswordPage() {
       const session = await authApi.setPassword(values, setupToken);
       tokenStorage.clearSetupToken();
       tokenStorage.clearPendingSignup();
-      setSession(session, true);
+      if (session.accessToken) {
+        tokenStorage.setAccessToken(session.accessToken, true);
+      }
+      if (session.user) {
+        setSession(session, true);
+      } else {
+        await refreshMe();
+      }
       navigate('/welcome', {
         replace: true,
         state: { firstName: session.user?.firstName ?? firstName },
