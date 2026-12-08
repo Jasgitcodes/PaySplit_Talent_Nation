@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Link, useNavigate } from 'react-router-dom';
@@ -7,10 +7,17 @@ import { AuthLayout } from '../components/AuthLayout';
 import { PaySplitLogo } from '../../../components/ui/PaySplitLogo';
 import { FormInput } from '../../../components/ui/FormInput';
 import { OtpInput } from '../../../components/ui/OtpInput';
+import { FormAlert } from '../../../components/ui/FormAlert';
 import { Button } from '../../../components/ui/Button';
 import { PasswordRules } from '../components/PasswordRules';
-import { authApi } from '../api/auth.api';
-import { getApiErrorMessage } from '../../../lib/api-client';
+import {
+  useForgotPasswordMutation,
+  useResetPasswordMutation,
+  useVerifyResetCodeMutation,
+} from '../api/auth.queries';
+import { getErrorMessage } from '../../../lib/api-error';
+
+const RESEND_COOLDOWN_SECONDS = 60;
 
 type Step = 'email' | 'code' | 'reset' | 'done';
 
@@ -41,10 +48,12 @@ export function ForgotPasswordPage() {
   const [step, setStep] = useState<Step>('email');
   const [email, setEmail] = useState('');
   const [code, setCode] = useState('');
-  const [codeError, setCodeError] = useState<string | null>(null);
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [isVerifyingCode, setIsVerifyingCode] = useState(false);
+  const [codeValidationError, setCodeValidationError] = useState<string | null>(null);
   const [cooldown, setCooldown] = useState(0);
+
+  const sendCode = useForgotPasswordMutation();
+  const verifyCode = useVerifyResetCodeMutation();
+  const resetPassword = useResetPasswordMutation();
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -64,61 +73,47 @@ export function ForgotPasswordPage() {
     defaultValues: { newPassword: '', confirmPassword: '' },
   });
 
-  const newPasswordValue = resetForm.watch('newPassword');
+  const newPasswordValue = useWatch({ control: resetForm.control, name: 'newPassword' });
 
-  const handleSendCode = async (values: z.infer<typeof emailSchema>) => {
-    setServerError(null);
-    try {
-      await authApi.forgotPassword({ email: values.email });
-      setEmail(values.email);
-      setCooldown(60);
-      setStep('code');
-    } catch (err) {
-      setServerError(getApiErrorMessage(err, 'Unable to send reset code.'));
-    }
+  const handleSendCode = (values: z.infer<typeof emailSchema>) => {
+    sendCode.mutate(values, {
+      onSuccess: () => {
+        setEmail(values.email);
+        setCooldown(RESEND_COOLDOWN_SECONDS);
+        setStep('code');
+      },
+    });
   };
 
-  const handleVerifyCode = async (e: FormEvent) => {
+  const handleVerifyCode = (e: FormEvent) => {
     e.preventDefault();
     if (code.length !== 6) {
-      setCodeError('Please enter all 6 digits of your reset code.');
+      setCodeValidationError('Please enter all 6 digits of your reset code.');
       return;
     }
-    setCodeError(null);
-    setIsVerifyingCode(true);
-    try {
-      await authApi.verifyResetCode({ email, code });
-      setStep('reset');
-    } catch (err) {
-      setCodeError(getApiErrorMessage(err, 'Invalid or expired reset code.'));
-    } finally {
-      setIsVerifyingCode(false);
-    }
+    setCodeValidationError(null);
+    sendCode.reset();
+    verifyCode.mutate({ email, code }, { onSuccess: () => setStep('reset') });
   };
 
-  const handleResendCode = async () => {
-    if (cooldown > 0) return;
-    setCodeError(null);
-    try {
-      await authApi.forgotPassword({ email });
-      setCooldown(60);
-    } catch (err) {
-      setCodeError(getApiErrorMessage(err, 'Unable to resend reset code.'));
-    }
+  const handleResendCode = () => {
+    if (cooldown > 0 || sendCode.isPending) return;
+    setCodeValidationError(null);
+    verifyCode.reset();
+    sendCode.mutate({ email }, { onSuccess: () => setCooldown(RESEND_COOLDOWN_SECONDS) });
   };
 
-  const handleResetPassword = async (values: z.infer<typeof resetSchema>) => {
-    setServerError(null);
-    try {
-      await authApi.resetPassword({
-        email,
-        newPassword: values.newPassword,
-      });
-      setStep('done');
-    } catch (err) {
-      setServerError(getApiErrorMessage(err, 'Unable to reset password.'));
-    }
+  const handleResetPassword = (values: z.infer<typeof resetSchema>) => {
+    resetPassword.mutate(
+      { email, newPassword: values.newPassword },
+      { onSuccess: () => setStep('done') },
+    );
   };
+
+  const codeError =
+    codeValidationError ??
+    (verifyCode.error ? getErrorMessage(verifyCode.error, 'Invalid or expired reset code.') : null) ??
+    (sendCode.error ? getErrorMessage(sendCode.error, 'Unable to resend reset code.') : null);
 
   return (
     <AuthLayout onClose={() => navigate('/login')}>
@@ -126,20 +121,16 @@ export function ForgotPasswordPage() {
         <>
           <div className="flex flex-col items-center text-center">
             <PaySplitLogo variant="dark" />
-            <h1 className="mt-4 text-2xl font-semibold tracking-tight text-[#101828]">
+            <h1 id="auth-dialog-title" className="mt-4 text-2xl font-semibold tracking-tight text-ink">
               Forgot password?
             </h1>
-            <p className="mt-1.5 text-sm text-[#667085]">
+            <p className="mt-1.5 text-sm text-ink-muted">
               Enter your email address and we&apos;ll send you a 6-digit reset code.
             </p>
           </div>
 
           <form onSubmit={emailForm.handleSubmit(handleSendCode)} className="mt-6 space-y-4" noValidate>
-            {serverError && (
-              <div role="alert" className="rounded-xl border border-[#FECDCA] bg-[#FEF3F2] px-3.5 py-2.5 text-sm text-[#B42318]">
-                {serverError}
-              </div>
-            )}
+            <FormAlert error={sendCode.error} fallback="Unable to send reset code." />
 
             <FormInput
               label="Email"
@@ -150,13 +141,13 @@ export function ForgotPasswordPage() {
               {...emailForm.register('email')}
             />
 
-            <div className="border-t border-[#EAECF0] pt-4 space-y-3">
-              <Button type="submit" fullWidth isLoading={emailForm.formState.isSubmitting}>
+            <div className="border-t border-border-subtle pt-4 space-y-3">
+              <Button type="submit" fullWidth isLoading={sendCode.isPending}>
                 Send reset code
               </Button>
-              <p className="text-center text-sm text-[#667085]">
+              <p className="text-center text-sm text-ink-muted">
                 Remember your password?{' '}
-                <Link to="/login" className="font-semibold text-[#26A4FF] hover:text-[#1693EE]">
+                <Link to="/login" className="font-semibold text-brand hover:text-brand-hover">
                   Back to Sign in
                 </Link>
               </p>
@@ -169,11 +160,11 @@ export function ForgotPasswordPage() {
         <>
           <div className="flex flex-col items-center text-center">
             <PaySplitLogo variant="dark" />
-            <h1 className="mt-4 text-2xl font-semibold tracking-tight text-[#101828]">
+            <h1 id="auth-dialog-title" className="mt-4 text-2xl font-semibold tracking-tight text-ink">
               Check your email
             </h1>
-            <p className="mt-1.5 text-sm text-[#667085]">
-              We sent a 6-digit reset code to <span className="font-medium text-[#344054]">{email}</span>
+            <p className="mt-1.5 text-sm text-ink-muted">
+              We sent a 6-digit reset code to <span className="font-medium text-ink-label">{email}</span>
             </p>
           </div>
 
@@ -182,25 +173,26 @@ export function ForgotPasswordPage() {
               value={code}
               onChange={(val) => {
                 setCode(val);
-                if (codeError) setCodeError(null);
+                setCodeValidationError(null);
+                verifyCode.reset();
               }}
-              disabled={isVerifyingCode}
+              disabled={verifyCode.isPending}
               error={codeError ?? undefined}
             />
 
-            <p className="text-center text-sm text-[#667085]">
+            <p className="text-center text-sm text-ink-muted">
               Didn&apos;t get a code?{' '}
               <button
                 type="button"
                 onClick={handleResendCode}
-                disabled={cooldown > 0}
-                className="font-medium text-[#344054] underline underline-offset-4 hover:text-[#101828] disabled:opacity-50"
+                disabled={cooldown > 0 || sendCode.isPending}
+                className="font-medium text-ink-label underline underline-offset-4 hover:text-ink disabled:opacity-50"
               >
                 {cooldown > 0 ? `Resend in ${cooldown}s` : 'Click to resend.'}
               </button>
             </p>
 
-            <Button type="submit" fullWidth isLoading={isVerifyingCode}>
+            <Button type="submit" fullWidth isLoading={verifyCode.isPending}>
               Verify code
             </Button>
           </form>
@@ -211,20 +203,16 @@ export function ForgotPasswordPage() {
         <>
           <div className="flex flex-col items-center text-center">
             <PaySplitLogo variant="dark" />
-            <h1 className="mt-4 text-2xl font-semibold tracking-tight text-[#101828]">
+            <h1 id="auth-dialog-title" className="mt-4 text-2xl font-semibold tracking-tight text-ink">
               Set new password
             </h1>
-            <p className="mt-1.5 text-sm text-[#667085]">
+            <p className="mt-1.5 text-sm text-ink-muted">
               Choose a new strong password for your account.
             </p>
           </div>
 
           <form onSubmit={resetForm.handleSubmit(handleResetPassword)} className="mt-6 space-y-4" noValidate>
-            {serverError && (
-              <div role="alert" className="rounded-xl border border-[#FECDCA] bg-[#FEF3F2] px-3.5 py-2.5 text-sm text-[#B42318]">
-                {serverError}
-              </div>
-            )}
+            <FormAlert error={resetPassword.error} fallback="Unable to reset password." />
 
             <FormInput
               label="New Password"
@@ -246,8 +234,8 @@ export function ForgotPasswordPage() {
               {...resetForm.register('confirmPassword')}
             />
 
-            <div className="border-t border-[#EAECF0] pt-4">
-              <Button type="submit" fullWidth isLoading={resetForm.formState.isSubmitting}>
+            <div className="border-t border-border-subtle pt-4">
+              <Button type="submit" fullWidth isLoading={resetPassword.isPending}>
                 Reset password
               </Button>
             </div>
@@ -257,15 +245,15 @@ export function ForgotPasswordPage() {
 
       {step === 'done' && (
         <div className="flex flex-col items-center text-center space-y-4 py-2">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#ECFDF3] text-[#039855]">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-success-soft text-success">
             <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <polyline points="20 6 9 17 4 12" />
             </svg>
           </div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#101828]">
+          <h1 id="auth-dialog-title" className="text-2xl font-semibold tracking-tight text-ink">
             Password updated
           </h1>
-          <p className="text-sm text-[#667085]">
+          <p className="text-sm text-ink-muted">
             Your password has been reset successfully. You can now sign in with your new password.
           </p>
           <Button fullWidth onClick={() => navigate('/login')}>

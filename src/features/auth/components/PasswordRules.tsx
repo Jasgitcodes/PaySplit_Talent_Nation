@@ -20,7 +20,7 @@ export function PasswordRules({ password }: { password: string }) {
           key={check.label}
           className={cn(
             'flex items-center gap-1.5 text-xs transition-colors',
-            check.met ? 'text-[#039855] font-medium' : 'text-[#667085]',
+            check.met ? 'text-success font-medium' : 'text-ink-muted',
           )}
         >
           <svg

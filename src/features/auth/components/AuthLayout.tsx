@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useDialog } from '../../../lib/use-dialog';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '../../../lib/utils';
 import { LandingPage } from '../pages/LandingPage';
@@ -19,6 +20,7 @@ export function AuthLayout({
   closeTo = '/',
 }: AuthLayoutProps) {
   const navigate = useNavigate();
+  const panelRef = useRef<HTMLDivElement>(null);
 
   const handleClose = () => {
     if (onClose) {
@@ -27,25 +29,29 @@ export function AuthLayout({
     }
     navigate(closeTo);
   };
+  useDialog(panelRef, { onClose: showCloseButton ? handleClose : undefined });
 
   return (
     <div className="relative min-h-screen w-full">
       {/* Landing Page rendered underneath */}
-      <div aria-hidden="true" className="pointer-events-none select-none">
+      <div aria-hidden="true" inert className="pointer-events-none select-none">
         <LandingPage />
       </div>
 
       {/* Modal Overlay with Backdrop Blur */}
       <div
-        role="dialog"
-        aria-modal="true"
         onClick={showCloseButton ? handleClose : undefined}
-        className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-[#02060B]/55 backdrop-blur-md p-4 sm:p-6"
+        className="fixed inset-0 z-50 flex animate-overlay-in items-center justify-center overflow-y-auto bg-[#02060B]/55 backdrop-blur-md p-4 sm:p-6"
       >
-        <div
+        <main
+          ref={panelRef}
+          id="main-content"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="auth-dialog-title"
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            'relative my-auto w-full rounded-2xl bg-white p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.45)] border border-[#EAECF0]',
+            'relative my-auto w-full animate-dialog-in rounded-2xl outline-none bg-white p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.45)] border border-border-subtle',
             maxWidth === 'sm' && 'max-w-[420px]',
             maxWidth === 'md' && 'max-w-[460px]',
             maxWidth === 'lg' && 'max-w-[600px]',
@@ -55,8 +61,8 @@ export function AuthLayout({
             <button
               type="button"
               onClick={handleClose}
-              aria-label="Close modal"
-              className="absolute right-5 top-5 rounded-lg p-1.5 text-[#667085] hover:bg-[#F2F4F7] hover:text-[#101828] transition-colors"
+              aria-label="Close"
+              className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors"
             >
               <svg
                 width="20"
@@ -67,6 +73,7 @@ export function AuthLayout({
                 strokeWidth="2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
+                aria-hidden="true"
               >
                 <line x1="18" y1="6" x2="6" y2="18" />
                 <line x1="6" y1="6" x2="18" y2="18" />
@@ -74,7 +81,7 @@ export function AuthLayout({
             </button>
           )}
           {children}
-        </div>
+        </main>
       </div>
     </div>
   );

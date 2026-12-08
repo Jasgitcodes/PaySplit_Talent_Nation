@@ -1,4 +1,6 @@
+import { useId, useRef } from 'react';
 import { Button } from '../../../components/ui/Button';
+import { useDialog } from '../../../lib/use-dialog';
 
 interface IdentityApprovedModalProps {
   isOpen: boolean;
@@ -14,14 +16,28 @@ export function IdentityApprovedModal({
   onContinue,
 }: IdentityApprovedModalProps) {
   if (!isOpen) return null;
+  return <IdentityApprovedDialog isPendingReview={isPendingReview} methodLabel={methodLabel} onContinue={onContinue} />;
+}
+
+function IdentityApprovedDialog({
+  isPendingReview,
+  methodLabel,
+  onContinue,
+}: Required<Omit<IdentityApprovedModalProps, 'isOpen'>>) {
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  // No Escape: the user must press Continue to move on.
+  useDialog(panelRef);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 backdrop-blur-xs p-4"
-    >
-      <div className="w-full max-w-[400px] rounded-2xl border border-[#EAECF0] bg-white p-6 sm:p-7 text-center shadow-2xl">
+    <div className="fixed inset-0 z-50 flex animate-overlay-in items-center justify-center bg-black/45 backdrop-blur-xs p-4">
+      <div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="w-full max-w-[400px] animate-dialog-in rounded-2xl border border-border-subtle bg-white p-6 sm:p-7 text-center shadow-2xl outline-none"
+      >
         {/* Radial checkmark badge matching Modal.png */}
         <div className="relative mx-auto flex h-24 w-24 items-center justify-center">
           <div
@@ -44,16 +60,16 @@ export function IdentityApprovedModal({
           </div>
         </div>
 
-        <h2 className="mt-4 text-2xl font-semibold tracking-tight text-[#101828]">
+        <h2 id={titleId} className="mt-4 text-2xl font-semibold tracking-tight text-ink">
           {isPendingReview ? 'Submitted for Review' : 'Identity Approved'}
         </h2>
-        <p className="mt-2 text-sm text-[#475467]">
+        <p className="mt-2 text-sm text-ink-secondary">
           {isPendingReview
             ? `Your ${methodLabel} and liveness check have been received and are pending review.`
             : `Your ${methodLabel} and liveness check have been authenticated by the provider.`}
         </p>
 
-        <div className="mt-6 border-t border-[#EAECF0] pt-5">
+        <div className="mt-6 border-t border-border-subtle pt-5">
           <Button type="button" fullWidth onClick={onContinue}>
             Continue to Setup Checklist
           </Button>

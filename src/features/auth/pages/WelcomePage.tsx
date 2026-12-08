@@ -36,10 +36,10 @@ export function WelcomePage() {
           </div>
         </div>
 
-        <h1 className="mt-4 text-2xl font-semibold tracking-tight text-[#101828]">
+        <h1 id="auth-dialog-title" className="mt-4 text-2xl font-semibold tracking-tight text-ink">
           Welcome to PaySplit, {firstName}
         </h1>
-        <p className="mt-2 max-w-md text-sm text-[#475467]">
+        <p className="mt-2 max-w-md text-sm text-ink-secondary">
           Your account and security credentials are confirmed. Let&apos;s personalise your
           profile and set up your salary partitions in under 3 minutes.
         </p>
@@ -47,34 +47,34 @@ export function WelcomePage() {
 
       {/* 2-Step Overview Cards */}
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div className="rounded-xl border border-[#EAECF0] bg-white p-4 text-left">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-2.5 py-1 text-xs font-medium text-[#667085]">
+        <div className="rounded-xl border border-border-subtle bg-white p-4 text-left">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-ink-muted">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
             </svg>
             Step 1
           </span>
-          <h2 className="mt-3 text-[15px] font-semibold text-[#101828]">
+          <h2 className="mt-3 text-[15px] font-semibold text-ink">
             Profile &amp; Identity Verification
           </h2>
-          <p className="mt-1 text-xs text-[#667085]">Biometric liveness</p>
+          <p className="mt-1 text-xs text-ink-muted">Biometric liveness</p>
         </div>
 
-        <div className="rounded-xl border border-[#EAECF0] bg-white p-4 text-left">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#F2F4F7] px-2.5 py-1 text-xs font-medium text-[#667085]">
+        <div className="rounded-xl border border-border-subtle bg-white p-4 text-left">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-ink-muted">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
             </svg>
             Step 2
           </span>
-          <h2 className="mt-3 text-[15px] font-semibold text-[#101828]">
+          <h2 className="mt-3 text-[15px] font-semibold text-ink">
             Setup Checklist
           </h2>
-          <p className="mt-1 text-xs text-[#667085]">Income, vaults &amp; rules</p>
+          <p className="mt-1 text-xs text-ink-muted">Income, vaults &amp; rules</p>
         </div>
       </div>
 
-      <div className="mt-6 border-t border-[#EAECF0] pt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="mt-6 border-t border-border-subtle pt-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
         <Button variant="secondary" fullWidth onClick={() => navigate('/app')}>
           Go to Dashboard
         </Button>

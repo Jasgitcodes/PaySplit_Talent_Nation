@@ -21,13 +21,13 @@ export function Button({
     <button
       disabled={disabled || isLoading}
       className={cn(
-        'inline-flex items-center justify-center gap-2 rounded-xl px-5 h-12 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#26A4FF] disabled:opacity-60 disabled:cursor-not-allowed',
+        'inline-flex items-center justify-center gap-2 rounded-xl px-5 h-12 text-[15px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand disabled:opacity-60 disabled:cursor-not-allowed',
         variant === 'primary' &&
-          'bg-[#26A4FF] text-white hover:bg-[#1693EE] active:bg-[#0D84DB] shadow-xs',
+          'bg-brand text-white hover:bg-brand-hover active:bg-brand-active shadow-xs',
         variant === 'secondary' &&
-          'bg-white text-[#344054] border border-[#D0D5DD] hover:bg-[#F9FAFB] active:bg-[#F2F4F7]',
+          'bg-white text-ink-label border border-border hover:bg-surface-subtle active:bg-surface-muted',
         variant === 'ghost' &&
-          'bg-transparent text-[#475467] hover:bg-[#F2F4F7]',
+          'bg-transparent text-ink-secondary hover:bg-surface-muted',
         fullWidth && 'w-full',
         className,
       )}

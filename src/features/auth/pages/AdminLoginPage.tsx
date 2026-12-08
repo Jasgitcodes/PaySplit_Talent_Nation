@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -6,10 +5,9 @@ import { useNavigate } from 'react-router-dom';
 import { AuthLayout } from '../components/AuthLayout';
 import { PaySplitLogo } from '../../../components/ui/PaySplitLogo';
 import { FormInput } from '../../../components/ui/FormInput';
+import { FormAlert } from '../../../components/ui/FormAlert';
 import { Button } from '../../../components/ui/Button';
-import { authApi } from '../api/auth.api';
-import { useAuth } from '../hooks/useAuth';
-import { getApiErrorMessage } from '../../../lib/api-client';
+import { useAdminLoginMutation } from '../api/auth.queries';
 
 const adminLoginSchema = z.object({
   email: z.string().trim().email('Please enter a valid admin email'),
@@ -20,50 +18,40 @@ type AdminLoginValues = z.infer<typeof adminLoginSchema>;
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
-  const { setSession } = useAuth();
-  const [serverError, setServerError] = useState<string | null>(null);
+  const adminLogin = useAdminLoginMutation();
 
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors },
   } = useForm<AdminLoginValues>({
     resolver: zodResolver(adminLoginSchema),
     defaultValues: { email: '', password: '' },
   });
 
-  const onSubmit = async (values: AdminLoginValues) => {
-    setServerError(null);
-    try {
-      const session = await authApi.adminLogin(values);
-      setSession({ ...session, user: { ...session.user, role: session.user?.role ?? 'admin' } }, true);
-      navigate('/admin', { replace: true });
-    } catch (err) {
-      setServerError(getApiErrorMessage(err, 'Invalid administrator credentials.'));
-    }
+  const onSubmit = (values: AdminLoginValues) => {
+    adminLogin.mutate(values, {
+      onSuccess: () => navigate('/admin', { replace: true }),
+    });
   };
 
   return (
     <AuthLayout>
       <div className="flex flex-col items-center text-center">
         <PaySplitLogo variant="dark" />
-        <span className="mt-3 inline-flex items-center rounded-full bg-[#F2F4F7] px-2.5 py-0.5 text-xs font-medium text-[#344054]">
+        <span className="mt-3 inline-flex items-center rounded-full bg-surface-muted px-2.5 py-0.5 text-xs font-medium text-ink-label">
           Admin Portal
         </span>
-        <h1 className="mt-2.5 text-2xl font-semibold tracking-tight text-[#101828]">
+        <h1 id="auth-dialog-title" className="mt-2.5 text-2xl font-semibold tracking-tight text-ink">
           Administrator Sign in
         </h1>
-        <p className="mt-1.5 text-sm text-[#667085]">
+        <p className="mt-1.5 text-sm text-ink-muted">
           Sign in with your authorized PaySplit admin credentials
         </p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4" noValidate>
-        {serverError && (
-          <div role="alert" className="rounded-xl border border-[#FECDCA] bg-[#FEF3F2] px-3.5 py-2.5 text-sm text-[#B42318]">
-            {serverError}
-          </div>
-        )}
+        <FormAlert error={adminLogin.error} fallback="Invalid administrator credentials." />
 
         <FormInput
           label="Admin Email"
@@ -83,8 +71,8 @@ export function AdminLoginPage() {
           {...register('password')}
         />
 
-        <div className="border-t border-[#EAECF0] pt-4">
-          <Button type="submit" fullWidth isLoading={isSubmitting}>
+        <div className="border-t border-border-subtle pt-4">
+          <Button type="submit" fullWidth isLoading={adminLogin.isPending}>
             Sign in to Admin
           </Button>
         </div>

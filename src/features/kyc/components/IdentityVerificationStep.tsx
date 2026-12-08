@@ -1,15 +1,18 @@
 import { useRef, useState, type ChangeEvent, type DragEvent, type FormEvent } from 'react';
 import { Button } from '../../../components/ui/Button';
 import { cn } from '../../../lib/utils';
+import { getErrorMessage } from '../../../lib/api-error';
 
 interface IdentityVerificationStepProps {
   countryCode: string;
-  onSubmitNigeria: (values: { method: 'bvn' | 'nin'; idNumber: string }) => Promise<void>;
+  onSubmitNigeria: (values: { method: 'bvn' | 'nin'; idNumber: string }) => void;
   onSubmitInternational: (values: {
     documentType: 'passport' | 'drivers_license';
     front: File;
     back?: File;
-  }) => Promise<void>;
+  }) => void;
+  isSubmitting: boolean;
+  submitError: unknown;
 }
 
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
@@ -19,6 +22,8 @@ export function IdentityVerificationStep({
   countryCode,
   onSubmitNigeria,
   onSubmitInternational,
+  isSubmitting,
+  submitError,
 }: IdentityVerificationStepProps) {
   const [region, setRegion] = useState<'nigeria' | 'international'>(
     countryCode === 'NG' ? 'nigeria' : 'international',
@@ -30,8 +35,9 @@ export function IdentityVerificationStep({
   const [frontFile, setFrontFile] = useState<File | null>(null);
   const [backFile, setBackFile] = useState<File | null>(null);
 
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationError, setError] = useState<string | null>(null);
+  const error =
+    validationError ?? (submitError ? getErrorMessage(submitError, 'Unable to verify identity.') : null);
   const frontInputRef = useRef<HTMLInputElement | null>(null);
   const backInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -59,7 +65,7 @@ export function IdentityVerificationStep({
     validateAndSetFile(e.dataTransfer.files?.[0], target);
   };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
 
@@ -69,14 +75,7 @@ export function IdentityVerificationStep({
         setError(`Please enter a valid 11-digit ${nigeriaMethod.toUpperCase()}.`);
         return;
       }
-      setIsSubmitting(true);
-      try {
-        await onSubmitNigeria({ method: nigeriaMethod, idNumber: digits });
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Unable to verify identity.');
-      } finally {
-        setIsSubmitting(false);
-      }
+      onSubmitNigeria({ method: nigeriaMethod, idNumber: digits });
       return;
     }
 
@@ -85,27 +84,20 @@ export function IdentityVerificationStep({
       return;
     }
 
-    setIsSubmitting(true);
-    try {
-      await onSubmitInternational({
-        documentType: docType,
-        front: frontFile,
-        back: docType === 'drivers_license' ? backFile ?? undefined : undefined,
-      });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to submit document.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    onSubmitInternational({
+      documentType: docType,
+      front: frontFile,
+      back: docType === 'drivers_license' ? backFile ?? undefined : undefined,
+    });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight text-[#101828]">
+        <h2 className="text-2xl font-semibold tracking-tight text-ink">
           Select Verification Region
         </h2>
-        <p className="mt-1 text-sm text-[#475467]">
+        <p className="mt-1 text-sm text-ink-secondary">
           Provide government identification credentials corresponding to your country.
         </p>
       </div>
@@ -113,7 +105,7 @@ export function IdentityVerificationStep({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-[#FECDCA] bg-[#FEF3F2] px-3.5 py-2.5 text-sm text-[#B42318]"
+          className="rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5 text-sm text-danger-strong"
         >
           {error}
         </div>
@@ -130,21 +122,21 @@ export function IdentityVerificationStep({
           className={cn(
             'flex items-start justify-between rounded-xl border p-3.5 text-left transition-colors',
             region === 'nigeria'
-              ? 'border-[#101828] bg-white ring-1 ring-[#101828]'
-              : 'border-[#EAECF0] bg-white hover:border-[#D0D5DD]',
+              ? 'border-ink bg-white ring-1 ring-ink'
+              : 'border-border-subtle bg-white hover:border-border',
           )}
         >
           <div>
-            <p className="text-sm font-medium text-[#101828]">Nigeria Identity</p>
-            <p className="mt-0.5 text-xs text-[#667085]">BVN + NIN</p>
+            <p className="text-sm font-medium text-ink">Nigeria Identity</p>
+            <p className="mt-0.5 text-xs text-ink-muted">BVN + NIN</p>
           </div>
           <span
             className={cn(
               'mt-0.5 flex h-4 w-4 items-center justify-center rounded-full border',
-              region === 'nigeria' ? 'border-[#101828]' : 'border-[#D0D5DD]',
+              region === 'nigeria' ? 'border-ink' : 'border-border',
             )}
           >
-            {region === 'nigeria' && <span className="h-2 w-2 rounded-full bg-[#101828]" />}
+            {region === 'nigeria' && <span className="h-2 w-2 rounded-full bg-ink" />}
           </span>
         </button>
 
@@ -157,21 +149,21 @@ export function IdentityVerificationStep({
           className={cn(
             'flex items-start justify-between rounded-xl border p-3.5 text-left transition-colors',
             region === 'international'
-              ? 'border-[#101828] bg-white ring-1 ring-[#101828]'
-              : 'border-[#EAECF0] bg-white hover:border-[#D0D5DD]',
+              ? 'border-ink bg-white ring-1 ring-ink'
+              : 'border-border-subtle bg-white hover:border-border',
           )}
         >
           <div>
-            <p className="text-sm font-medium text-[#101828]">International ID</p>
-            <p className="mt-0.5 text-xs text-[#667085]">Passport / Driver&apos;s License</p>
+            <p className="text-sm font-medium text-ink">International ID</p>
+            <p className="mt-0.5 text-xs text-ink-muted">Passport / Driver&apos;s License</p>
           </div>
           <span
             className={cn(
               'mt-0.5 flex h-4 w-4 items-center justify-center rounded-full border',
-              region === 'international' ? 'border-[#101828]' : 'border-[#D0D5DD]',
+              region === 'international' ? 'border-ink' : 'border-border',
             )}
           >
-            {region === 'international' && <span className="h-2 w-2 rounded-full bg-[#101828]" />}
+            {region === 'international' && <span className="h-2 w-2 rounded-full bg-ink" />}
           </span>
         </button>
       </div>
@@ -179,11 +171,11 @@ export function IdentityVerificationStep({
       {/* Nigeria Path */}
       {region === 'nigeria' ? (
         <div className="space-y-3.5">
-          <p className="text-sm font-medium text-[#344054]">
-            Select Identity Verification Method <span className="text-[#D92D20]">*</span>
+          <p className="text-sm font-medium text-ink-label">
+            Select Identity Verification Method <span className="text-danger">*</span>
           </p>
 
-          <div className="inline-flex rounded-xl bg-[#F2F4F7] p-1">
+          <div className="inline-flex rounded-xl bg-surface-muted p-1">
             <button
               type="button"
               onClick={() => {
@@ -193,8 +185,8 @@ export function IdentityVerificationStep({
               className={cn(
                 'rounded-lg px-3.5 py-2 text-xs font-semibold transition-all',
                 nigeriaMethod === 'bvn'
-                  ? 'bg-white text-[#101828] shadow-xs'
-                  : 'text-[#667085] hover:text-[#101828]',
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink',
               )}
             >
               Bank Verification Number (BVN)
@@ -208,8 +200,8 @@ export function IdentityVerificationStep({
               className={cn(
                 'rounded-lg px-3.5 py-2 text-xs font-semibold transition-all',
                 nigeriaMethod === 'nin'
-                  ? 'bg-white text-[#101828] shadow-xs'
-                  : 'text-[#667085] hover:text-[#101828]',
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink',
               )}
             >
               National ID (NIN)
@@ -223,10 +215,10 @@ export function IdentityVerificationStep({
             placeholder={nigeriaMethod === 'bvn' ? 'e.g., 22234918239' : 'Enter 11-digit NIN'}
             value={idNumber}
             onChange={(e) => setIdNumber(e.target.value.replace(/\D/g, '').slice(0, 11))}
-            className="h-11 w-full rounded-xl border border-[#D0D5DD] bg-white px-3.5 text-[15px] text-[#101828] placeholder:text-[#667085] outline-none focus:border-[#26A4FF] focus:ring-3 focus:ring-[#26A4FF]/15"
+            className="h-11 w-full rounded-xl border border-border bg-white px-3.5 text-[15px] text-ink placeholder:text-ink-muted outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
           />
 
-          <p className="text-xs leading-relaxed text-[#667085]">
+          <p className="text-xs leading-relaxed text-ink-muted">
             {nigeriaMethod === 'bvn'
               ? 'Dial *565*0# on your registered mobile number to check BVN. '
               : 'Dial *346# on your registered mobile number to check NIN. '}
@@ -243,11 +235,11 @@ export function IdentityVerificationStep({
       ) : (
         /* International Path */
         <div className="space-y-4">
-          <p className="text-sm font-medium text-[#344054]">
-            Select Identity Verification Method <span className="text-[#D92D20]">*</span>
+          <p className="text-sm font-medium text-ink-label">
+            Select Identity Verification Method <span className="text-danger">*</span>
           </p>
 
-          <div className="inline-flex rounded-xl bg-[#F2F4F7] p-1">
+          <div className="inline-flex rounded-xl bg-surface-muted p-1">
             <button
               type="button"
               onClick={() => {
@@ -258,8 +250,8 @@ export function IdentityVerificationStep({
               className={cn(
                 'rounded-lg px-3.5 py-2 text-xs font-semibold transition-all',
                 docType === 'passport'
-                  ? 'bg-white text-[#101828] shadow-xs'
-                  : 'text-[#667085] hover:text-[#101828]',
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink',
               )}
             >
               Passport
@@ -273,8 +265,8 @@ export function IdentityVerificationStep({
               className={cn(
                 'rounded-lg px-3.5 py-2 text-xs font-semibold transition-all',
                 docType === 'drivers_license'
-                  ? 'bg-white text-[#101828] shadow-xs'
-                  : 'text-[#667085] hover:text-[#101828]',
+                  ? 'bg-white text-ink shadow-xs'
+                  : 'text-ink-muted hover:text-ink',
               )}
             >
               Driver&apos;s License
@@ -286,7 +278,7 @@ export function IdentityVerificationStep({
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => handleDrop(e, 'front')}
             onClick={() => frontInputRef.current?.click()}
-            className="cursor-pointer rounded-xl border border-dashed border-[#D0D5DD] bg-white p-6 text-center hover:border-[#26A4FF] hover:bg-[#F8FBFF] transition-colors"
+            className="cursor-pointer rounded-xl border border-dashed border-border bg-white p-6 text-center hover:border-brand hover:bg-[#F8FBFF] transition-colors"
           >
             <input
               ref={frontInputRef}
@@ -295,7 +287,7 @@ export function IdentityVerificationStep({
               className="hidden"
               onChange={(e) => handleFileChange(e, 'front')}
             />
-            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-[#F2F4F7] text-[#475467]">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-surface-muted text-ink-secondary">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
                 <polyline points="17 8 12 3 7 8" />
@@ -303,18 +295,18 @@ export function IdentityVerificationStep({
               </svg>
             </div>
             {frontFile ? (
-              <p className="mt-2.5 text-sm font-medium text-[#101828]">
+              <p className="mt-2.5 text-sm font-medium text-ink">
                 {frontFile.name}{' '}
-                <span className="text-xs text-[#039855]">
+                <span className="text-xs text-success">
                   ({(frontFile.size / 1024).toFixed(0)} KB)
                 </span>
               </p>
             ) : (
               <>
-                <p className="mt-2.5 text-sm text-[#475467]">
-                  <span className="font-semibold text-[#101828]">Click to upload</span> or drag and drop
+                <p className="mt-2.5 text-sm text-ink-secondary">
+                  <span className="font-semibold text-ink">Click to upload</span> or drag and drop
                 </p>
-                <p className="mt-0.5 text-xs text-[#667085]">
+                <p className="mt-0.5 text-xs text-ink-muted">
                   {docType === 'drivers_license' ? 'Front of license — ' : ''}PNG, JPG (up to 2MB)
                 </p>
               </>
@@ -327,7 +319,7 @@ export function IdentityVerificationStep({
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => handleDrop(e, 'back')}
               onClick={() => backInputRef.current?.click()}
-              className="cursor-pointer rounded-xl border border-dashed border-[#D0D5DD] bg-white p-4 text-center hover:border-[#26A4FF] hover:bg-[#F8FBFF] transition-colors"
+              className="cursor-pointer rounded-xl border border-dashed border-border bg-white p-4 text-center hover:border-brand hover:bg-[#F8FBFF] transition-colors"
             >
               <input
                 ref={backInputRef}
@@ -337,15 +329,15 @@ export function IdentityVerificationStep({
                 onChange={(e) => handleFileChange(e, 'back')}
               />
               {backFile ? (
-                <p className="text-sm font-medium text-[#101828]">
+                <p className="text-sm font-medium text-ink">
                   Back: {backFile.name}{' '}
-                  <span className="text-xs text-[#039855]">
+                  <span className="text-xs text-success">
                     ({(backFile.size / 1024).toFixed(0)} KB)
                   </span>
                 </p>
               ) : (
-                <p className="text-xs text-[#667085]">
-                  <span className="font-semibold text-[#344054]">Optional:</span> Upload back of
+                <p className="text-xs text-ink-muted">
+                  <span className="font-semibold text-ink-label">Optional:</span> Upload back of
                   Driver&apos;s License (PNG, JPG up to 2MB)
                 </p>
               )}

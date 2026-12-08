@@ -1,70 +1,42 @@
 import { apiClient } from '../../../lib/api-client';
 import type {
+  InternationalIdentityDto,
   KycCountry,
   KycStatusResponse,
   NigeriaIdentityDto,
   UpdateKycProfileDto,
 } from '../types/kyc.types';
 
-function unwrap<T>(payload: unknown): T {
-  if (payload && typeof payload === 'object' && 'data' in payload) {
-    return (payload as { data: T }).data;
-  }
-  return payload as T;
-}
-
+/** Raw endpoint calls. Components should use the hooks in kyc.queries.ts instead. */
 export const kycApi = {
-  async getCountries(): Promise<KycCountry[]> {
-    const res = await apiClient.get('/api/v1/kyc/countries');
-    const data = unwrap<KycCountry[] | { countries: KycCountry[] }>(res.data);
-    if (Array.isArray(data)) return data;
-    return data.countries ?? [];
+  getCountries: () => apiClient.get<KycCountry[]>('/api/v1/kyc/countries').then((r) => r.data),
+
+  getStatus: () => apiClient.get<KycStatusResponse>('/api/v1/kyc/status').then((r) => r.data),
+
+  updateProfile: (dto: UpdateKycProfileDto) =>
+    apiClient.put<KycStatusResponse>('/api/v1/kyc/profile', dto).then((r) => r.data),
+
+  verifyNigeriaIdentity: (dto: NigeriaIdentityDto) =>
+    apiClient.post<KycStatusResponse>('/api/v1/kyc/identity/nigeria', dto).then((r) => r.data),
+
+  uploadInternationalIdentity: ({ documentType, front, back }: InternationalIdentityDto) => {
+    const form = new FormData();
+    form.append('documentType', documentType);
+    form.append('front', front);
+    if (back) form.append('back', back);
+    // Axios sets the multipart Content-Type (with boundary) for FormData bodies.
+    return apiClient
+      .post<KycStatusResponse>('/api/v1/kyc/identity/international', form)
+      .then((r) => r.data);
   },
 
-  async getStatus(): Promise<KycStatusResponse> {
-    const res = await apiClient.get('/api/v1/kyc/status');
-    return unwrap<KycStatusResponse>(res.data);
-  },
-
-  async updateProfile(dto: UpdateKycProfileDto): Promise<KycStatusResponse> {
-    const res = await apiClient.put('/api/v1/kyc/profile', dto);
-    return unwrap<KycStatusResponse>(res.data);
-  },
-
-  async verifyNigeriaIdentity(dto: NigeriaIdentityDto): Promise<KycStatusResponse> {
-    const res = await apiClient.post('/api/v1/kyc/identity/nigeria', dto);
-    return unwrap<KycStatusResponse>(res.data);
-  },
-
-  async uploadInternationalIdentity(params: {
-    documentType: 'passport' | 'drivers_license';
-    front: File;
-    back?: File;
-  }): Promise<KycStatusResponse> {
-    const formData = new FormData();
-    formData.append('documentType', params.documentType);
-    formData.append('front', params.front);
-    if (params.back) {
-      formData.append('back', params.back);
-    }
-
-    const res = await apiClient.post('/api/v1/kyc/identity/international', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return unwrap<KycStatusResponse>(res.data);
-  },
-
-  async submitLiveness(selfie: File | Blob): Promise<KycStatusResponse> {
-    const formData = new FormData();
+  submitLiveness: (selfie: File | Blob) => {
     const file =
       selfie instanceof File
         ? selfie
         : new File([selfie], 'liveness-selfie.jpg', { type: selfie.type || 'image/jpeg' });
-    formData.append('selfie', file);
-
-    const res = await apiClient.post('/api/v1/kyc/liveness', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' },
-    });
-    return unwrap<KycStatusResponse>(res.data);
+    const form = new FormData();
+    form.append('selfie', file);
+    return apiClient.post<KycStatusResponse>('/api/v1/kyc/liveness', form).then((r) => r.data);
   },
 };

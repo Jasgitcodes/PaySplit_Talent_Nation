@@ -6,6 +6,7 @@ export interface AuthUser {
   role?: 'user' | 'admin' | string;
   emailVerified?: boolean;
   kycStatus?: string;
+  profileImageUrl?: string | null;
 }
 
 export interface OnboardingStatus {
@@ -16,6 +17,31 @@ export interface OnboardingStatus {
   salaryAccountProvisioned?: boolean;
   incomeConfigured?: boolean;
   [key: string]: unknown;
+}
+
+/** GET /auth/me */
+export interface MeResponse {
+  user: AuthUser;
+  onboarding?: OnboardingStatus;
+}
+
+/** POST /auth/login, /auth/password/set, /admin/auth/login */
+export interface AuthSessionResponse extends MeResponse {
+  accessToken: string;
+}
+
+export interface MessageResponse {
+  message?: string;
+}
+
+/** POST /auth/email/verify */
+export interface VerifyEmailResponse extends MessageResponse {
+  setupToken: string;
+}
+
+/** POST /auth/email/resend — `resendAvailableInSeconds` drives the countdown. */
+export interface ResendCodeResponse extends MessageResponse {
+  resendAvailableInSeconds?: number;
 }
 
 export interface SignupDto {
@@ -53,13 +79,7 @@ export interface ResetPasswordDto {
   newPassword: string;
 }
 
-export interface AuthSessionResponse {
-  accessToken: string;
-  user: AuthUser;
-  onboarding?: OnboardingStatus;
-}
-
-export interface VerifyEmailResponse {
-  setupToken?: string;
-  message?: string;
-}
+/** Backend error codes the UI reacts to. */
+export const AUTH_ERROR_CODES = {
+  ACCOUNT_SETUP_INCOMPLETE: 'ACCOUNT_SETUP_INCOMPLETE',
+} as const;

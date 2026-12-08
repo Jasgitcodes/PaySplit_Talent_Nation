@@ -23,10 +23,10 @@ export function KycStepperSidebar({
     <aside className="flex flex-col justify-between rounded-2xl bg-gradient-to-b from-[#EAF5FF] via-[#F2F9FF] to-[#F8FBFF] p-6 sm:p-8 lg:min-h-[540px]">
       <div className="flex flex-col items-center text-center pt-4">
         {/* Document Stack Icon */}
-        <div className="mb-8 flex h-16 w-14 flex-col items-center justify-center rounded-xl border border-[#D0D5DD]/70 bg-gradient-to-b from-[#F9FAFB] to-[#E4E7EC] shadow-sm">
-          <div className="h-4 w-4 rounded-full bg-[#98A2B3]" />
-          <div className="mt-1.5 h-1.5 w-8 rounded-full bg-[#98A2B3]" />
-          <div className="mt-1 h-1.5 w-6 rounded-full bg-[#98A2B3]/70" />
+        <div className="mb-8 flex h-16 w-14 flex-col items-center justify-center rounded-xl border border-border/70 bg-gradient-to-b from-surface-subtle to-[#E4E7EC] shadow-sm">
+          <div className="h-4 w-4 rounded-full bg-ink-faint" />
+          <div className="mt-1.5 h-1.5 w-8 rounded-full bg-ink-faint" />
+          <div className="mt-1 h-1.5 w-6 rounded-full bg-ink-faint/70" />
         </div>
 
         {/* Vertical Stepper */}
@@ -45,9 +45,9 @@ export function KycStepperSidebar({
                   <span
                     className={cn(
                       'flex h-6 w-6 items-center justify-center rounded-full transition-colors',
-                      isActive && 'bg-[#26A4FF] text-white',
-                      !isActive && isDone && 'bg-[#101828] text-white',
-                      !isActive && !isDone && 'border border-[#98A2B3] text-[#98A2B3] bg-white/70',
+                      isActive && 'bg-brand text-white',
+                      !isActive && isDone && 'bg-ink text-white',
+                      !isActive && !isDone && 'border border-ink-faint text-ink-muted bg-white/70',
                     )}
                   >
                     <svg
@@ -67,10 +67,10 @@ export function KycStepperSidebar({
                     className={cn(
                       'text-sm font-medium transition-colors',
                       isActive
-                        ? 'text-[#26A4FF]'
+                        ? 'text-brand'
                         : isDone
-                          ? 'text-[#475467]'
-                          : 'text-[#667085]',
+                          ? 'text-ink-secondary'
+                          : 'text-ink-muted',
                     )}
                   >
                     {step.label}
@@ -82,7 +82,7 @@ export function KycStepperSidebar({
         </ol>
       </div>
 
-      <p className="mt-8 text-center text-xs leading-relaxed text-[#344054]">
+      <p className="mt-8 text-center text-xs leading-relaxed text-ink-label">
         We&apos;ll use this number for verification and messages about your account.
       </p>
     </aside>

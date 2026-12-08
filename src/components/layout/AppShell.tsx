@@ -1,66 +1,70 @@
 import { useState, type ReactNode } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { Avatar } from '../ui/Avatar';
 import { PaySplitLogo } from '../ui/PaySplitLogo';
-import { Button } from '../ui/Button';
 import { useAuth } from '../../features/auth/hooks/useAuth';
+import { SignOutDialog } from '../../features/auth/components/SignOutDialog';
+import { AccountDetailsDialog } from '../../features/salary-account/components/AccountDetailsDialog';
+import { NotificationsMenu } from '../../features/notifications/components/NotificationsMenu';
 import { cn } from '../../lib/utils';
 
 const NAV_ITEMS = [
   { label: 'Dashboard', to: '/app' },
   { label: 'Transactions', to: '/app/transactions' },
-  { label: 'My Wallet', to: '/app/wallets' },
+  { label: 'Destination', to: '/app/destinations' },
   { label: 'Split Rules', to: '/app/split-rules' },
 ];
 
-export function AppShell({ children }: { children: ReactNode }) {
-  const { user, signOut } = useAuth();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [showSignOutModal, setShowSignOutModal] = useState(false);
-  const [isSigningOut, setIsSigningOut] = useState(false);
+interface AppShellProps {
+  children: ReactNode;
+  /** Render children edge to edge (the dashboard's dark hero); pages then handle their own width. */
+  fullBleed?: boolean;
+}
 
-  const handleConfirmSignOut = async () => {
-    setIsSigningOut(true);
-    await signOut();
-    setIsSigningOut(false);
-    setShowSignOutModal(false);
-    navigate('/login', { replace: true });
-  };
+const isNavActive = (to: string, pathname: string) =>
+  to === '/app' ? pathname === '/app' || pathname.startsWith('/app/kyc') : pathname.startsWith(to);
+
+export function AppShell({ children, fullBleed = false }: AppShellProps) {
+  const { user } = useAuth();
+  const location = useLocation();
+  const [dialog, setDialog] = useState<'account' | 'sign-out' | null>(null);
 
   const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toUpperCase() || 'U';
+  const iconButton =
+    'flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-white text-ink hover:bg-surface-subtle';
 
   return (
-    <div className="min-h-screen bg-[#FCFCFD] text-[#101828]">
-      <header className="sticky top-0 z-30 border-b border-[#EAECF0] bg-white">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link to="/app" className="flex items-center gap-2.5">
-            <PaySplitLogo variant="brand" />
-            <span className="text-lg font-semibold tracking-tight text-[#101828]">
-              Paysplit
-            </span>
+    <div className="min-h-screen bg-[#FCFCFD] text-ink">
+      <a
+        href="#main-content"
+        className="sr-only z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-ink shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to content
+      </a>
+      <header className="sticky top-0 z-30 border-b border-border-subtle bg-white">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[72px] sm:px-6 lg:px-8">
+          <Link to="/app" aria-label="PaySplit dashboard" className="flex items-center gap-2.5 rounded-lg">
+            <PaySplitLogo showWordmark />
           </Link>
 
-          <nav className="hidden md:flex h-full items-center gap-7">
+          <nav aria-label="Main" className="hidden md:flex h-full items-center gap-7">
             {NAV_ITEMS.map((item) => {
-              const isActive =
-                item.to === '/app'
-                  ? location.pathname === '/app' || location.pathname.startsWith('/app/kyc')
-                  : location.pathname.startsWith(item.to);
+              const isActive = isNavActive(item.to, location.pathname);
               return (
                 <Link
                   key={item.to}
                   to={item.to}
+                  aria-current={isActive ? 'page' : undefined}
                   className={cn(
                     'relative inline-flex h-full items-center text-sm font-medium transition-colors',
                     isActive
-                      ? 'text-[#101828]'
-                      : 'text-[#667085] hover:text-[#101828]',
+                      ? 'text-ink'
+                      : 'text-ink-muted hover:text-ink',
                   )}
                 >
                   {item.label}
                   {isActive && (
-                    <span className="absolute bottom-0 left-0 right-0 h-0.5 bg-[#26A4FF] rounded-full" />
+                    <span aria-hidden="true" className="absolute bottom-0 left-0 right-0 h-0.5 animate-fade-in bg-brand rounded-full" />
                   )}
                 </Link>
               );
@@ -68,102 +72,63 @@ export function AppShell({ children }: { children: ReactNode }) {
           </nav>
 
           <div className="flex items-center gap-2.5">
+            <Link to="/app/transactions" aria-label="Search transactions" className={iconButton}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </Link>
+
+            <NotificationsMenu onOpenAccount={() => setDialog('account')} />
+
             <button
               type="button"
-              aria-label="Notifications"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#EAECF0] bg-white text-[#475467] hover:bg-[#F9FAFB]"
+              onClick={() => setDialog('account')}
+              aria-haspopup="dialog"
+              aria-label={`Account: ${user?.firstName ?? 'your account'}`}
+              className="flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-white pl-1.5 pr-3 text-sm font-medium text-ink hover:bg-surface-subtle"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
-              </svg>
+              <Avatar src={user?.profileImageUrl} initials={initials} className="h-7 w-7 text-xs" />
+              <span className="hidden sm:inline">{user?.firstName ?? 'Account'}</span>
             </button>
-
-            <button
-              type="button"
-              aria-label="Search"
-              className="hidden sm:flex h-9 w-9 items-center justify-center rounded-xl border border-[#EAECF0] bg-white text-[#475467] hover:bg-[#F9FAFB]"
-            >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="11" cy="11" r="8" />
-                <line x1="21" y1="21" x2="16.65" y2="16.65" />
-              </svg>
-            </button>
-
-            <div className="relative">
-              <button
-                type="button"
-                onClick={() => setMenuOpen((prev) => !prev)}
-                className="flex items-center gap-2 rounded-xl border border-[#EAECF0] bg-white px-2.5 py-1.5 text-sm font-medium text-[#101828] hover:bg-[#F9FAFB]"
-              >
-                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-[#26A4FF]/15 text-xs font-semibold text-[#26A4FF]">
-                  {initials}
-                </span>
-                <span className="hidden sm:inline">{user?.firstName ?? 'Account'}</span>
-              </button>
-
-              {menuOpen && (
-                <div className="absolute right-0 mt-2 w-48 rounded-xl border border-[#EAECF0] bg-white p-1.5 shadow-lg">
-                  <div className="px-3 py-2 border-b border-[#EAECF0]">
-                    <p className="text-xs font-semibold text-[#101828] truncate">
-                      {user?.firstName} {user?.lastName}
-                    </p>
-                    <p className="text-xs text-[#667085] truncate">{user?.email}</p>
-                  </div>
-                  <Link
-                    to="/app/kyc"
-                    onClick={() => setMenuOpen(false)}
-                    className="mt-1 block rounded-lg px-3 py-2 text-sm text-[#344054] hover:bg-[#F9FAFB]"
-                  >
-                    Complete KYC
-                  </Link>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      setShowSignOutModal(true);
-                    }}
-                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-medium text-[#D92D20] hover:bg-[#FEF3F2]"
-                  >
-                    Sign out
-                  </button>
-                </div>
-              )}
-            </div>
           </div>
         </div>
+
+        {/* Below md the centre nav is hidden: show it as a scrollable strip. */}
+        <nav className="flex gap-6 overflow-x-auto border-t border-border-subtle px-4 md:hidden" aria-label="Main mobile">
+          {NAV_ITEMS.map((item) => {
+            const isActive = isNavActive(item.to, location.pathname);
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'shrink-0 border-b-2 py-3 text-sm font-medium',
+                  isActive ? 'border-brand text-ink' : 'border-transparent text-ink-muted',
+                )}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+        </nav>
       </header>
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">{children}</main>
-
-      {showSignOutModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl border border-[#EAECF0]">
-            <h2 className="text-lg font-semibold text-[#101828]">Sign out of Paysplit?</h2>
-            <p className="mt-1.5 text-sm text-[#667085]">
-              You will need to sign back in to access your salary account and split rules.
-            </p>
-            <div className="mt-6 flex items-center justify-end gap-3">
-              <Button
-                variant="secondary"
-                className="h-10 px-4 text-sm"
-                onClick={() => setShowSignOutModal(false)}
-                disabled={isSigningOut}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="primary"
-                className="h-10 px-4 text-sm bg-[#D92D20] hover:bg-[#B42318]"
-                isLoading={isSigningOut}
-                onClick={handleConfirmSignOut}
-              >
-                Sign out
-              </Button>
-            </div>
-          </div>
-        </div>
+      {fullBleed ? (
+        <main id="main-content" tabIndex={-1} className="animate-page-in outline-none">
+          {children}
+        </main>
+      ) : (
+        <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl animate-page-in px-4 py-6 outline-none sm:px-6 lg:px-8">
+          {children}
+        </main>
       )}
+
+      {dialog === 'account' && (
+        <AccountDetailsDialog onClose={() => setDialog(null)} onLogOut={() => setDialog('sign-out')} />
+      )}
+      {dialog === 'sign-out' && <SignOutDialog onClose={() => setDialog(null)} />}
     </div>
   );
 }

@@ -1,12 +1,16 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../components/ui/Button';
+import { FormSelect } from '../../../components/ui/FormSelect';
+import { getErrorMessage } from '../../../lib/api-error';
 import type { KycCountry } from '../types/kyc.types';
 
 interface ProfileBasicsStepProps {
   countries: KycCountry[];
   initialCountryCode?: string;
   initialPhoneNumber?: string;
-  onSubmit: (values: { countryCode: string; phoneNumber: string }) => Promise<void>;
+  onSubmit: (values: { countryCode: string; phoneNumber: string }) => void;
+  isSubmitting: boolean;
+  submitError: unknown;
 }
 
 export function ProfileBasicsStep({
@@ -14,42 +18,37 @@ export function ProfileBasicsStep({
   initialCountryCode = 'NG',
   initialPhoneNumber = '',
   onSubmit,
+  isSubmitting,
+  submitError,
 }: ProfileBasicsStepProps) {
   const [countryCode, setCountryCode] = useState(initialCountryCode);
   const [phoneNumber, setPhoneNumber] = useState(initialPhoneNumber);
-  const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const error =
+    validationError ?? (submitError ? getErrorMessage(submitError, 'Unable to save profile basics.') : null);
 
   const selectedCountry =
     countries.find((c) => c.code === countryCode) ??
     countries[0] ?? { code: 'NG', name: 'Nigeria', dialCode: '+234' };
 
-  const handleSubmit = async (e: FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const cleaned = phoneNumber.trim();
     if (!cleaned || cleaned.replace(/\D/g, '').length < 7) {
-      setError('Please enter a valid mobile phone number.');
+      setValidationError('Please enter a valid mobile phone number.');
       return;
     }
-
-    setError(null);
-    setIsSubmitting(true);
-    try {
-      await onSubmit({ countryCode, phoneNumber: cleaned });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to save profile basics.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    setValidationError(null);
+    onSubmit({ countryCode, phoneNumber: cleaned });
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight text-[#101828]">
+        <h2 className="text-2xl font-semibold tracking-tight text-ink">
           Profile Basics
         </h2>
-        <p className="mt-1 text-sm text-[#475467]">
+        <p className="mt-1 text-sm text-ink-secondary">
           Select your operating region and default currency for salary processing.
         </p>
       </div>
@@ -57,53 +56,32 @@ export function ProfileBasicsStep({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-[#FECDCA] bg-[#FEF3F2] px-3.5 py-2.5 text-sm text-[#B42318]"
+          className="rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5 text-sm text-danger-strong"
         >
           {error}
         </div>
       )}
 
       <div className="space-y-4">
-        <div className="space-y-1.5">
-          <label htmlFor="kyc-country" className="block text-sm font-medium text-[#344054]">
-            Country
-          </label>
-          <div className="relative">
-            <select
-              id="kyc-country"
-              value={countryCode}
-              onChange={(e) => setCountryCode(e.target.value)}
-              className="h-11 w-full appearance-none rounded-xl border border-[#D0D5DD] bg-white px-3.5 pr-10 text-[15px] text-[#101828] outline-none focus:border-[#26A4FF] focus:ring-3 focus:ring-[#26A4FF]/15"
-            >
-              {countries.map((country) => (
-                <option key={country.code} value={country.code}>
-                  {country.name}
-                  {country.currency ? ` (${country.currency})` : ''}
-                </option>
-              ))}
-            </select>
-            <svg
-              className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[#667085]"
-              width="18"
-              height="18"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <polyline points="6 9 12 15 18 9" />
-            </svg>
-          </div>
-        </div>
+        <FormSelect
+          id="kyc-country"
+          label="Country"
+          placeholder="Select your country"
+          value={countryCode}
+          onChange={(e) => setCountryCode(e.target.value)}
+          options={countries.map((country) => ({
+            value: country.code,
+            label: `${country.name}${country.currency ? ` (${country.currency})` : ''}`,
+            keywords: country.code,
+          }))}
+        />
 
         <div className="space-y-1.5">
-          <label htmlFor="kyc-phone" className="block text-sm font-medium text-[#344054]">
+          <label htmlFor="kyc-phone" className="block text-sm font-medium text-ink-label">
             Mobile Phone Number
           </label>
-          <div className="flex h-11 w-full overflow-hidden rounded-xl border border-[#D0D5DD] bg-white focus-within:border-[#26A4FF] focus-within:ring-3 focus-within:ring-[#26A4FF]/15">
-            <div className="flex items-center gap-1 border-r border-[#EAECF0] bg-[#F9FAFB] px-3.5 text-sm font-medium text-[#475467] select-none">
+          <div className="flex h-11 w-full overflow-hidden rounded-xl border border-border bg-white focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/15">
+            <div className="flex items-center gap-1 border-r border-border-subtle bg-surface-subtle px-3.5 text-sm font-medium text-ink-secondary select-none">
               <span>{selectedCountry.dialCode}</span>
             </div>
             <input
@@ -112,7 +90,7 @@ export function ProfileBasicsStep({
               placeholder="803 456 7890"
               value={phoneNumber}
               onChange={(e) => setPhoneNumber(e.target.value)}
-              className="flex-1 bg-transparent px-3.5 text-[15px] text-[#101828] placeholder:text-[#667085] outline-none"
+              className="flex-1 bg-transparent px-3.5 text-[15px] text-ink placeholder:text-ink-muted outline-none"
             />
           </div>
         </div>

@@ -1,107 +1,125 @@
 import { Link } from 'react-router-dom';
 import { PaySplitLogo } from '../../../components/ui/PaySplitLogo';
-import landingHeroImg from '../../../assets/landing-hero.png';
+import landingHeroImg from '../../../assets/landing-hero.webp';
+import landingHeroSmallImg from '../../../assets/landing-hero-640.webp';
 
+const ArrowRight = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <line x1="5" y1="12" x2="19" y2="12" />
+    <polyline points="12 5 19 12 12 19" />
+  </svg>
+);
+
+const SUPPORT_EMAIL: string | undefined = import.meta.env.VITE_SUPPORT_EMAIL || undefined;
+
+const FEATURES = [
+  {
+    title: 'Split rules',
+    body: 'Decide once how every salary is shared: a fixed amount or a percentage for each destination.',
+  },
+  {
+    title: 'Savings wallets',
+    body: 'Ring-fence money for rent, emergencies or a goal, and watch each wallet grow every payday.',
+  },
+  {
+    title: 'Beneficiaries',
+    body: 'Send support to family and pay recurring bills automatically, straight from your salary.',
+  },
+];
+
+/**
+ * The hero image (1024×569, transparent background) contains the headline, the store badges
+ * and the laptop, so it spans the full width under the nav. On phones it is enlarged so the
+ * headline stays readable, and the laptop is cropped on the right.
+ */
 export function LandingPage() {
   return (
-    <div className="relative min-h-screen w-full overflow-hidden bg-gradient-to-b from-[#02060B] via-[#041421] to-[#07263D] flex flex-col justify-between text-white">
-      {/* Ambient radial glow */}
+    <div className="relative min-h-screen w-full overflow-hidden bg-[#0A0A0B] text-white">
+      {/* Blue glow, bottom-left */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(38,164,255,0.18),_transparent_62%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_55%_60%_at_0%_100%,rgba(30,110,190,0.45),transparent_70%),linear-gradient(to_bottom,#111113_0%,#050506_60%)]"
       />
 
-      {/* Top Navigation Bar */}
-      <header className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-5 sm:px-8 lg:px-12">
-        <Link to="/" className="focus:outline-none">
-          <PaySplitLogo variant="brand" showWordmark />
-        </Link>
-
-        <nav className="hidden md:flex items-center gap-8 text-sm font-medium text-white/75">
-          <a href="#about" className="hover:text-white transition-colors">
-            About PaySplit
-          </a>
-          <a href="#blog" className="hover:text-white transition-colors">
-            Blog
-          </a>
-          <a href="#contact" className="hover:text-white transition-colors">
-            Contact
-          </a>
-        </nav>
-
-        <div className="flex items-center gap-3">
-          <Link
-            to="/login"
-            className="hidden sm:inline-flex items-center px-3.5 py-2 text-sm font-medium text-white/85 hover:text-white transition-colors"
-          >
-            Sign in
+      <div className="relative z-10 mx-auto w-full max-w-[1440px]">
+        <header className="flex items-center justify-between gap-3 px-5 py-5 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-12 lg:py-[22px]">
+          <Link to="/" aria-label="Paysplit home" className="flex w-fit shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-brand-light">
+            <PaySplitLogo variant="brand" showWordmark size={24} className="gap-2" wordmarkClassName="text-[15px] font-medium tracking-normal" />
           </Link>
-          <Link
-            to="/signup"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#26A4FF] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#1693EE] transition-colors shadow-sm"
-          >
-            <span>Get Started</span>
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <line x1="5" y1="12" x2="19" y2="12" />
-              <polyline points="12 5 19 12 12 19" />
-            </svg>
-          </Link>
-        </div>
-      </header>
 
-      {/* Hero Headline + Visual */}
-      <main className="relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-between px-5 pt-8 sm:px-8 lg:px-12 lg:pt-14">
-        <div className="max-w-3xl">
-          <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.12]">
-            We automate salary partitions that ignite financial clarity.
-          </h1>
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <nav aria-label="Main" className="hidden items-center gap-9 text-[15px] text-white md:flex">
+            <a href="#about" className="rounded transition-colors hover:text-white/70">About PaySplit</a>
+            <a href="#contact" className="rounded transition-colors hover:text-white/70">Contact</a>
+          </nav>
+
+          <div className="flex items-center justify-end gap-3 sm:gap-7">
+            <Link to="/login" className="inline-flex items-center gap-2 text-sm text-white transition-colors hover:text-white/70">
+              Login <span className="hidden sm:inline-flex"><ArrowRight /></span>
+            </Link>
             <Link
               to="/signup"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#26A4FF] px-5 py-3 text-sm font-semibold text-white hover:bg-[#1693EE] transition-colors shadow-md"
+              className="inline-flex h-11 items-center gap-2 shrink-0 rounded-xl bg-brand-light px-3.5 text-sm text-white transition-colors hover:bg-brand-light-hover sm:h-[52px] sm:px-[15px]"
             >
-              <span>Get Started</span>
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2.2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <line x1="5" y1="12" x2="19" y2="12" />
-                <polyline points="12 5 19 12 12 19" />
-              </svg>
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex items-center rounded-xl border border-white/20 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 transition-colors"
-            >
-              Sign in to account
+              Get Started <span className="hidden sm:inline-flex"><ArrowRight /></span>
             </Link>
           </div>
-        </div>
+        </header>
 
-        {/* Hero PNG (App Store / Google Play badges + Laptop mockup) */}
-        <div className="relative mt-6 flex w-full items-end justify-end">
+        <main className="relative pt-12 sm:pt-0">
+          {/* The headline is part of the hero image; this copy is for screen readers and search engines. */}
+          <h1 className="sr-only">We automate salary partitions that ignite financial clarity.</h1>
           <img
             src={landingHeroImg}
-            alt="PaySplit dashboard preview on laptop with mobile app store badges"
-            className="w-full max-w-6xl object-contain object-bottom select-none pointer-events-none"
+            srcSet={`${landingHeroSmallImg} 640w, ${landingHeroImg} 1024w`}
+            sizes="(min-width: 640px) 100vw, 175vw"
+            alt="PaySplit dashboard on a laptop, with App Store and Google Play download badges"
+            width={1024}
+            height={569}
+            fetchPriority="high"
+            decoding="async"
+            draggable={false}
+            className="block h-auto w-[175%] max-w-none select-none sm:w-full"
           />
-        </div>
-      </main>
+
+          <section id="about" aria-labelledby="about-title" className="scroll-mt-6 px-5 pb-20 pt-16 sm:px-8 lg:px-12">
+            <h2 id="about-title" className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">
+              Your salary, split the moment it lands
+            </h2>
+            <p className="mt-4 max-w-2xl text-base text-white/70 sm:text-lg">
+              PaySplit gives you a dedicated salary account. When your pay arrives, your split rules run
+              automatically: savings are set aside, bills are paid and the people you support are sent their
+              share, before you have a chance to spend it.
+            </p>
+            <ul className="mt-10 grid gap-4 sm:grid-cols-3">
+              {FEATURES.map((feature) => (
+                <li key={feature.title} className="rounded-2xl border border-white/10 bg-white/[0.04] p-6">
+                  <h3 className="text-lg font-semibold">{feature.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-white/70">{feature.body}</p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </main>
+
+        <footer
+          id="contact"
+          className="flex flex-col gap-3 border-t border-white/10 px-5 py-8 text-sm text-white/60 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-12"
+        >
+          <p>© {new Date().getFullYear()} PaySplit. All rights reserved.</p>
+          {SUPPORT_EMAIL ? (
+            <p>
+              Questions? Contact us at{' '}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="font-medium text-white underline underline-offset-4 hover:text-white/80">
+                {SUPPORT_EMAIL}
+              </a>
+            </p>
+          ) : (
+            <Link to="/signup" className="font-medium text-white underline underline-offset-4 hover:text-white/80">
+              Create your PaySplit account
+            </Link>
+          )}
+        </footer>
+      </div>
     </div>
   );
 }

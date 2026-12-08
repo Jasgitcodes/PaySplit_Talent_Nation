@@ -1,11 +1,12 @@
 import { apiClient } from '../../../lib/api-client';
 import type {
   AuthSessionResponse,
-  AuthUser,
   ForgotPasswordDto,
   LoginDto,
-  OnboardingStatus,
+  MeResponse,
+  MessageResponse,
   ResendCodeDto,
+  ResendCodeResponse,
   ResetPasswordDto,
   SetPasswordDto,
   SignupDto,
@@ -13,73 +14,40 @@ import type {
   VerifyEmailResponse,
 } from '../types/auth.types';
 
-function unwrap<T>(payload: unknown): T {
-  if (payload && typeof payload === 'object' && 'data' in payload) {
-    return (payload as { data: T }).data;
-  }
-  return payload as T;
-}
-
+/** Raw endpoint calls. Components should use the hooks in auth.queries.ts instead. */
 export const authApi = {
-  async signup(dto: SignupDto): Promise<{ message?: string }> {
-    const res = await apiClient.post('/api/v1/auth/signup', dto);
-    return unwrap(res.data);
-  },
+  signup: (dto: SignupDto) =>
+    apiClient.post<MessageResponse>('/api/v1/auth/signup', dto).then((r) => r.data),
 
-  async verifyEmail(dto: VerifyCodeDto): Promise<VerifyEmailResponse> {
-    const res = await apiClient.post('/api/v1/auth/email/verify', dto);
-    return unwrap(res.data);
-  },
+  verifyEmail: (dto: VerifyCodeDto) =>
+    apiClient.post<VerifyEmailResponse>('/api/v1/auth/email/verify', dto).then((r) => r.data),
 
-  async resendEmailCode(dto: ResendCodeDto): Promise<{ message?: string }> {
-    const res = await apiClient.post('/api/v1/auth/email/resend', dto);
-    return unwrap(res.data);
-  },
+  resendEmailCode: (dto: ResendCodeDto) =>
+    apiClient.post<ResendCodeResponse>('/api/v1/auth/email/resend', dto).then((r) => r.data),
 
-  async setPassword(dto: SetPasswordDto, setupToken: string): Promise<AuthSessionResponse> {
-    const res = await apiClient.post('/api/v1/auth/password/set', dto, {
-      headers: {
-        Authorization: `Bearer ${setupToken}`,
-      },
-    });
-    return unwrap(res.data);
-  },
+  setPassword: (dto: SetPasswordDto, setupToken: string) =>
+    apiClient
+      .post<AuthSessionResponse>('/api/v1/auth/password/set', dto, {
+        headers: { Authorization: `Bearer ${setupToken}` },
+      })
+      .then((r) => r.data),
 
-  async login(dto: LoginDto): Promise<AuthSessionResponse> {
-    const res = await apiClient.post('/api/v1/auth/login', dto);
-    return unwrap(res.data);
-  },
+  login: (dto: LoginDto) =>
+    apiClient.post<AuthSessionResponse>('/api/v1/auth/login', dto).then((r) => r.data),
 
-  async adminLogin(dto: { email: string; password: string }): Promise<AuthSessionResponse> {
-    const res = await apiClient.post('/api/v1/admin/auth/login', dto);
-    return unwrap(res.data);
-  },
+  adminLogin: (dto: LoginDto) =>
+    apiClient.post<AuthSessionResponse>('/api/v1/admin/auth/login', dto).then((r) => r.data),
 
-  async getMe(): Promise<{ user: AuthUser; onboarding?: OnboardingStatus }> {
-    const res = await apiClient.get('/api/v1/auth/me');
-    const data = unwrap<{ user?: AuthUser; onboarding?: OnboardingStatus } & AuthUser>(res.data);
-    if (data && 'user' in data && data.user) {
-      return { user: data.user, onboarding: data.onboarding };
-    }
-    return { user: data as AuthUser, onboarding: data.onboarding };
-  },
+  getMe: () => apiClient.get<MeResponse>('/api/v1/auth/me').then((r) => r.data),
 
-  async logout(): Promise<void> {
-    await apiClient.post('/api/v1/auth/logout');
-  },
+  logout: () => apiClient.post<void>('/api/v1/auth/logout').then(() => undefined),
 
-  async forgotPassword(dto: ForgotPasswordDto): Promise<{ message?: string }> {
-    const res = await apiClient.post('/api/v1/auth/password/forgot', dto);
-    return unwrap(res.data);
-  },
+  forgotPassword: (dto: ForgotPasswordDto) =>
+    apiClient.post<MessageResponse>('/api/v1/auth/password/forgot', dto).then((r) => r.data),
 
-  async verifyResetCode(dto: VerifyCodeDto): Promise<{ message?: string }> {
-    const res = await apiClient.post('/api/v1/auth/password/verify-code', dto);
-    return unwrap(res.data);
-  },
+  verifyResetCode: (dto: VerifyCodeDto) =>
+    apiClient.post<MessageResponse>('/api/v1/auth/password/verify-code', dto).then((r) => r.data),
 
-  async resetPassword(dto: ResetPasswordDto): Promise<{ message?: string }> {
-    const res = await apiClient.post('/api/v1/auth/password/reset', dto);
-    return unwrap(res.data);
-  },
+  resetPassword: (dto: ResetPasswordDto) =>
+    apiClient.post<MessageResponse>('/api/v1/auth/password/reset', dto).then((r) => r.data),
 };

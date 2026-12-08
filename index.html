@@ -1,18 +1,44 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-NG">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>PaySplit — Automate Your Salary Splits</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+    <meta
+      name="description"
+      content="PaySplit automatically splits your salary the moment it lands: into savings wallets, bills and the people you support. Set your rules once and get financial clarity every payday."
     />
+    <meta name="theme-color" content="#0A0A0B" />
+    <meta name="color-scheme" content="light" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+
+    <!-- Open Graph / social previews -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="PaySplit" />
+    <meta property="og:title" content="PaySplit — Automate Your Salary Splits" />
+    <meta
+      property="og:description"
+      content="Split your salary automatically into savings, bills and beneficiaries the moment it lands."
+    />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <!-- Kept on one line: the build drops every line using VITE_SITE_URL when it is unset. -->
+    <meta property="og:image" content="%VITE_SITE_URL%/og-image.png" /><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" />
+    <meta property="og:locale" content="en_NG" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="PaySplit — Automate Your Salary Splits" />
+    <meta
+      name="twitter:description"
+      content="Split your salary automatically into savings, bills and beneficiaries the moment it lands."
+    />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.png" />
   </head>
-  <body class="bg-white text-[#101828] antialiased">
+  <body class="bg-white text-ink antialiased">
+    <noscript>PaySplit needs JavaScript enabled to run.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

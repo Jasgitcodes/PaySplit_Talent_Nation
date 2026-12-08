@@ -1,11 +1,27 @@
 import { useCallback, useEffect, useRef, useState, type ChangeEvent } from 'react';
+import { getErrorMessage } from '../../../lib/api-error';
 import { Button } from '../../../components/ui/Button';
 
+/**
+ * Uploading a stored photo defeats a liveness check, so the file fallback is off unless
+ * explicitly enabled (e.g. for QA on devices without a camera).
+ */
+const ALLOW_SELFIE_UPLOAD = import.meta.env.VITE_ALLOW_SELFIE_UPLOAD === 'true';
+
+const UNSUPPORTED_MESSAGE = ALLOW_SELFIE_UPLOAD
+  ? 'Camera access is not supported in this browser. You can upload a selfie below.'
+  : 'Camera access is not supported in this browser. Open PaySplit in an up-to-date browser on a device with a camera.';
+const DENIED_MESSAGE = ALLOW_SELFIE_UPLOAD
+  ? 'Camera permission was denied or unavailable. Allow camera access or upload a clear selfie.'
+  : 'Camera permission was denied or unavailable. Allow camera access in your browser settings, then try again.';
+
 interface LivenessStepProps {
-  onSubmit: (selfie: File | Blob) => Promise<void>;
+  onSubmit: (selfie: File | Blob) => void;
+  isSubmitting: boolean;
+  submitError: unknown;
 }
 
-export function LivenessStep({ onSubmit }: LivenessStepProps) {
+export function LivenessStep({ onSubmit, isSubmitting, submitError }: LivenessStepProps) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -14,8 +30,17 @@ export function LivenessStep({ onSubmit }: LivenessStepProps) {
   const [cameraError, setCameraError] = useState<string | null>(null);
   const [capturedPreview, setCapturedPreview] = useState<string | null>(null);
   const [capturedBlob, setCapturedBlob] = useState<Blob | File | null>(null);
-  const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const errorMessage =
+    validationError ??
+    (submitError ? getErrorMessage(submitError, 'Liveness verification failed.') : null) ??
+    cameraError;
+
+  // Free the previous preview's memory whenever it is replaced or the step unmounts.
+  useEffect(() => {
+    if (!capturedPreview) return;
+    return () => URL.revokeObjectURL(capturedPreview);
+  }, [capturedPreview]);
 
   const stopCamera = useCallback(() => {
     if (streamRef.current) {
@@ -27,9 +52,7 @@ export function LivenessStep({ onSubmit }: LivenessStepProps) {
 
   const initCamera = useCallback(() => {
     if (!navigator.mediaDevices?.getUserMedia) {
-      setCameraError(
-        'Camera access is not supported in this browser. You can upload a selfie below.',
-      );
+      setCameraError(UNSUPPORTED_MESSAGE);
       return;
     }
 
@@ -47,9 +70,7 @@ export function LivenessStep({ onSubmit }: LivenessStepProps) {
         setCameraReady(true);
       })
       .catch(() => {
-        setCameraError(
-          'Camera permission was denied or unavailable. Allow camera access or upload a clear selfie.',
-        );
+        setCameraError(DENIED_MESSAGE);
       });
   }, []);
 
@@ -58,9 +79,7 @@ export function LivenessStep({ onSubmit }: LivenessStepProps) {
     if (!navigator.mediaDevices?.getUserMedia) {
       Promise.resolve().then(() => {
         if (!cancelled) {
-          setCameraError(
-            'Camera access is not supported in this browser. You can upload a selfie below.',
-          );
+          setCameraError(UNSUPPORTED_MESSAGE);
         }
       });
       return () => {
@@ -87,9 +106,7 @@ export function LivenessStep({ onSubmit }: LivenessStepProps) {
       })
       .catch(() => {
         if (!cancelled) {
-          setCameraError(
-            'Camera permission was denied or unavailable. Allow camera access or upload a clear selfie.',
-          );
+          setCameraError(DENIED_MESSAGE);
         }
       });
 
@@ -103,18 +120,11 @@ export function LivenessStep({ onSubmit }: LivenessStepProps) {
   }, []);
 
   const handleTakeShot = async () => {
-    setSubmitError(null);
+    setValidationError(null);
 
     // If user already captured or uploaded a selfie, submit it
     if (capturedBlob) {
-      setIsSubmitting(true);
-      try {
-        await onSubmit(capturedBlob);
-      } catch (err) {
-        setSubmitError(err instanceof Error ? err.message : 'Liveness verification failed.');
-      } finally {
-        setIsSubmitting(false);
-      }
+      onSubmit(capturedBlob);
       return;
     }
 
@@ -146,24 +156,18 @@ export function LivenessStep({ onSubmit }: LivenessStepProps) {
     stopCamera();
 
     // Immediately submit on "Take shot" just like the Figma flow
-    setIsSubmitting(true);
-    try {
-      await onSubmit(blob);
-    } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Liveness verification failed.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    onSubmit(blob);
   };
 
   const handleFallbackUpload = (e: ChangeEvent<HTMLInputElement>) => {
+    if (!ALLOW_SELFIE_UPLOAD) return;
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 2 * 1024 * 1024) {
-      setSubmitError('Selfie must be 2MB or smaller.');
+      setValidationError('Selfie must be 2MB or smaller.');
       return;
     }
-    setSubmitError(null);
+    setValidationError(null);
     setCapturedBlob(file);
     setCapturedPreview(URL.createObjectURL(file));
     stopCamera();
@@ -172,7 +176,7 @@ export function LivenessStep({ onSubmit }: LivenessStepProps) {
   const handleRetake = () => {
     setCapturedBlob(null);
     setCapturedPreview(null);
-    setSubmitError(null);
+    setValidationError(null);
     setCameraError(null);
     initCamera();
   };
@@ -180,27 +184,27 @@ export function LivenessStep({ onSubmit }: LivenessStepProps) {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-2xl font-semibold tracking-tight text-[#101828]">
+        <h2 className="text-2xl font-semibold tracking-tight text-ink">
           Biometric Liveness Verification
         </h2>
-        <p className="mt-1 text-sm text-[#475467]">
+        <p className="mt-1 text-sm text-ink-secondary">
           Ensure you are in good lighting. Look directly into the camera frame.
         </p>
       </div>
 
-      {(submitError || cameraError) && (
+      {errorMessage && (
         <div
           role="alert"
-          className="rounded-xl border border-[#FECDCA] bg-[#FEF3F2] px-3.5 py-2.5 text-sm text-[#B42318]"
+          className="rounded-xl border border-danger-border bg-danger-soft px-3.5 py-2.5 text-sm text-danger-strong"
         >
-          {submitError ?? cameraError}
+          {errorMessage}
         </div>
       )}
 
       {/* Camera / Oval Preview Frame matching KYC-3.png */}
       <div className="flex flex-col items-center">
-        <div className="relative flex h-64 w-full items-center justify-center overflow-hidden rounded-2xl bg-[#F2F4F7]">
-          <div className="relative h-52 w-52 overflow-hidden rounded-full border-4 border-[#039855] bg-[#101828] shadow-md">
+        <div className="relative flex h-64 w-full items-center justify-center overflow-hidden rounded-2xl bg-surface-muted">
+          <div className="relative h-52 w-52 overflow-hidden rounded-full border-4 border-success bg-ink shadow-md">
             {capturedPreview ? (
               <img
                 src={capturedPreview}
@@ -213,44 +217,53 @@ export function LivenessStep({ onSubmit }: LivenessStepProps) {
                 autoPlay
                 playsInline
                 muted
+                aria-label="Camera preview"
                 className="h-full w-full object-cover -scale-x-100"
               />
             )}
           </div>
         </div>
-        <p className="mt-3 text-xs font-medium text-[#344054]">
+        <p className="mt-3 text-xs font-medium text-ink-label">
           Position your face inside the oval
         </p>
       </div>
 
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept="image/png,image/jpeg"
-        capture="user"
-        className="hidden"
-        onChange={handleFallbackUpload}
-      />
+      {ALLOW_SELFIE_UPLOAD && (
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept="image/png,image/jpeg"
+          capture="user"
+          className="hidden"
+          onChange={handleFallbackUpload}
+        />
+      )}
 
       <div className="space-y-2.5">
         <Button type="button" fullWidth isLoading={isSubmitting} onClick={handleTakeShot}>
           {capturedBlob ? 'Submit selfie' : 'Take shot'}
         </Button>
 
-        <div className="flex items-center justify-center gap-4 text-xs text-[#667085]">
+        <div className="flex items-center justify-center gap-4 text-xs text-ink-muted">
           {capturedBlob ? (
             <button
               type="button"
               onClick={handleRetake}
-              className="font-medium text-[#26A4FF] hover:underline"
+              className="font-medium text-brand hover:underline"
             >
               Retake photo
             </button>
+          ) : !ALLOW_SELFIE_UPLOAD ? (
+            cameraError && (
+              <button type="button" onClick={handleRetake} className="font-medium text-brand hover:underline">
+                Try camera again
+              </button>
+            )
           ) : (
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="font-medium text-[#475467] hover:text-[#101828] underline underline-offset-4"
+              className="font-medium text-ink-secondary hover:text-ink underline underline-offset-4"
             >
               Upload selfie instead
             </button>
