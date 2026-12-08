@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { toast } from 'sonner';
+import { gooeyToast } from 'goey-toast';
 import { authApi } from '../api/auth.api';
 import { useAuth } from './useAuth';
 
@@ -33,7 +33,7 @@ export function useIdleLogout() {
       // Revoke server-side first (the request interceptor reads the token asynchronously);
       // the local session ends whether or not that call succeeds.
       authApi.logout().catch(() => undefined).finally(clearSession);
-      toast.info('You were signed out after a period of inactivity.', { id: 'idle-logout' });
+      gooeyToast.info('You were signed out after a period of inactivity.', { id: 'idle-logout' });
     };
 
     // A tab reopened long after the last activity is signed out straight away.

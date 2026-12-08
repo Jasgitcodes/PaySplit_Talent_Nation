@@ -1,5 +1,5 @@
 import { Outlet, ScrollRestoration, useMatches } from 'react-router-dom';
-import { Toaster } from 'sonner';
+import { GooeyToaster } from 'goey-toast';
 
 /** Per-route metadata, set with `handle` in the router. */
 export interface RouteHandle {
@@ -25,7 +25,15 @@ export function RootLayout() {
       {noindex && <meta name="robots" content="noindex, nofollow" />}
       <Outlet />
       <ScrollRestoration />
-      <Toaster position="top-right" richColors closeButton duration={5000} toastOptions={{ className: 'font-sans' }} />
+      <GooeyToaster
+        position="top-right"
+        richColors
+        closeButton
+        duration={5000}
+        showTimestamp={false}
+        sound={false}
+        toastOptions={{ className: 'font-sans' }}
+      />
     </>
   );
 }

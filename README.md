@@ -69,7 +69,7 @@ Before pushing, run `npm run lint && npm test && npm run build`.
 | HTTP | Axios |
 | Forms and validation | React Hook Form, Zod 4, `@hookform/resolvers` |
 | Styling | Tailwind CSS 4, with design tokens in `src/styles/globals.css` |
-| Toasts | Sonner |
+| Toasts | Goey Toast |
 | Font | Inter Variable, hosted with the app via `@fontsource-variable/inter` |
 | Testing | Vitest, Testing Library, jsdom |
 | Linting | ESLint 10, `typescript-eslint`, `react-hooks`, `react-refresh` |

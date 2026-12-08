@@ -1,5 +1,5 @@
 import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
-import { toast } from 'sonner';
+import { gooeyToast } from 'goey-toast';
 import { ApiError, getErrorMessage } from './api-error';
 
 /**
@@ -35,7 +35,7 @@ export const queryClient = new QueryClient({
     onError: (error, query) => {
       if (query.state.data === undefined) return;
       if (error instanceof ApiError && error.status === 401) return;
-      toast.error("Couldn't refresh your latest data. Showing what we loaded earlier.", {
+      gooeyToast.error("Couldn't refresh your latest data. Showing what we loaded earlier.", {
         id: 'background-refresh-error',
         description: getErrorMessage(error),
       });
@@ -45,12 +45,12 @@ export const queryClient = new QueryClient({
     onSuccess: (data, variables, _context, mutation) => {
       const { successMessage } = mutation.meta ?? {};
       const message = typeof successMessage === 'function' ? successMessage(data, variables) : successMessage;
-      if (message) toast.success(message);
+      if (message) gooeyToast.success(message);
     },
     onError: (error, _variables, _context, mutation) => {
       const { errorToast } = mutation.meta ?? {};
       if (!errorToast) return;
-      toast.error(getErrorMessage(error, typeof errorToast === 'string' ? errorToast : undefined));
+      gooeyToast.error(getErrorMessage(error, typeof errorToast === 'string' ? errorToast : undefined));
     },
   }),
   defaultOptions: {
