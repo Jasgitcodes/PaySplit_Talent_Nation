@@ -91,7 +91,7 @@ export function WalletStep({ onBack, onNext }: WalletStepProps) {
       <div className="space-y-4">
         <FormAlert error={createWallet.error ?? categoriesQuery.error} fallback="Unable to create the wallet." />
         {existingWallets.length > 0 && (
-          <p className="rounded-xl bg-brand-tint px-3.5 py-2.5 text-sm text-[#026AA2]">
+          <p className="rounded-xl bg-brand-tint px-3.5 py-2.5 text-sm text-[#026AA2] dark:text-brand-light">
             You already have {existingWallets.length} wallet{existingWallets.length > 1 ? 's' : ''}. Add another, or
             leave the name empty and press Next.
           </p>

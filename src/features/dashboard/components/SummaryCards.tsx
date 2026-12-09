@@ -25,7 +25,7 @@ function StatCard({ title, to, value, children }: { title: string; to: string; v
   return (
     <Link
       to={to}
-      className="group flex flex-col rounded-3xl bg-[linear-gradient(180deg,#EAF4FF_0%,#F8FBFF_60%,#FFFFFF_100%)] p-5 transition-shadow hover:shadow-md sm:p-6"
+      className="group flex flex-col rounded-3xl bg-[linear-gradient(180deg,#EAF4FF_0%,#F8FBFF_60%,#FFFFFF_100%)] p-5 transition-shadow hover:shadow-md dark:border dark:border-border-subtle dark:bg-[linear-gradient(180deg,rgba(38,164,255,0.16)_0%,rgba(38,164,255,0.06)_60%,var(--color-surface)_100%)] sm:p-6"
     >
       <span className="flex items-center justify-between text-[15px] text-ink sm:text-base">
         {title}

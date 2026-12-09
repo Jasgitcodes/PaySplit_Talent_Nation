@@ -16,7 +16,7 @@ export function DashboardWalletsCard({ onCreateWallet }: { onCreateWallet: () =>
         <ChevronRightIcon size={20} className="text-ink transition-transform group-hover:translate-x-0.5" />
       </Link>
 
-      <div className="rounded-2xl border border-border-subtle bg-white p-2">
+      <div className="rounded-2xl border border-border-subtle bg-surface p-2">
         {query.isLoading ? (
           <div className="space-y-2" aria-busy="true">
             {[0, 1, 2].map((i) => (

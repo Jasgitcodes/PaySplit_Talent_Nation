@@ -80,7 +80,7 @@ export function ProfileBasicsStep({
           <label htmlFor="kyc-phone" className="block text-sm font-medium text-ink-label">
             Mobile Phone Number
           </label>
-          <div className="flex h-11 w-full overflow-hidden rounded-xl border border-border bg-white focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/15">
+          <div className="flex h-11 w-full overflow-hidden rounded-xl border border-border bg-surface focus-within:border-brand focus-within:ring-3 focus-within:ring-brand/15">
             <div className="flex items-center gap-1 border-r border-border-subtle bg-surface-subtle px-3.5 text-sm font-medium text-ink-secondary select-none">
               <span>{selectedCountry.dialCode}</span>
             </div>

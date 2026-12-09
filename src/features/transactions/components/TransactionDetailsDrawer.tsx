@@ -34,7 +34,7 @@ export function TransactionDetailsDrawer({ transaction, onClose }: TransactionDe
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex h-full w-full max-w-[440px] animate-drawer-in flex-col bg-white shadow-2xl outline-none sm:h-auto sm:max-h-full sm:self-start"
+        className="flex h-full w-full max-w-[440px] animate-drawer-in flex-col bg-surface shadow-2xl outline-none sm:h-auto sm:max-h-full sm:self-start"
       >
         <div className="flex items-center justify-between px-6 py-5">
           <h2 id={titleId} className="text-lg font-medium text-ink">Transaction Details</h2>
@@ -44,7 +44,7 @@ export function TransactionDetailsDrawer({ transaction, onClose }: TransactionDe
         </div>
 
         <div className="flex-1 overflow-y-auto bg-surface-subtle px-4 py-4">
-          <div className="rounded-xl bg-white">
+          <div className="rounded-xl bg-surface">
             <div className="px-6 py-7 text-center">
               <p className="text-sm text-ink-secondary">
                 {tx.kind === 'salary' ? 'Total Received Amount' : 'Total Disbursed Amount'}

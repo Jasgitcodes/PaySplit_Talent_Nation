@@ -86,7 +86,7 @@ export function MoveFundsModal({ wallet, onClose }: { wallet: WalletView; onClos
           }}
         >
           <div className="flex items-center justify-between rounded-xl bg-brand-tint px-4 py-3 text-sm">
-            <span className="text-[#026AA2]">Available in {wallet.name}</span>
+            <span className="text-[#026AA2] dark:text-brand-light">Available in {wallet.name}</span>
             <span className="font-semibold text-ink">{formatKoboShort(wallet.balance)}</span>
           </div>
           <MoneyInput

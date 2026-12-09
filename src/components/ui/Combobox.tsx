@@ -257,7 +257,7 @@ export function Combobox({
           isBare
             ? 'h-full bg-transparent pl-3.5 pr-7'
             : cn(
-                'h-11 rounded-xl border bg-white pl-3.5 pr-10 transition-colors disabled:bg-surface-subtle disabled:text-ink-muted',
+                'h-11 rounded-xl border bg-surface pl-3.5 pr-10 transition-colors disabled:bg-surface-subtle disabled:text-ink-muted',
                 invalid
                   ? 'border-danger focus:border-danger focus:ring-3 focus:ring-danger/15'
                   : 'border-border focus:border-brand focus:ring-3 focus:ring-brand/15',
@@ -289,7 +289,7 @@ export function Combobox({
         position &&
         createPortal(
           <div
-            className="fixed z-[70] animate-menu-in overflow-hidden rounded-xl border border-border-subtle bg-white shadow-xl"
+            className="fixed z-[70] animate-menu-in overflow-hidden rounded-xl border border-border-subtle bg-surface shadow-xl"
             style={{ left: position.left, width: position.width, top: position.top, bottom: position.bottom }}
             // Keep focus in the input while clicking the list.
             onMouseDown={(e) => e.preventDefault()}

@@ -3,10 +3,10 @@ import type { TransactionKind, TransactionView } from '../types/transaction.type
 
 /** Salary in = green, wallet allocations = blue, beneficiary transfers = red (as in the design). */
 export const KIND_TONE: Record<TransactionKind, { text: string; chip: string }> = {
-  salary: { text: 'text-[#039855]', chip: 'bg-[#ECFDF3] text-[#039855]' },
-  wallet: { text: 'text-[#26A4FF]', chip: 'bg-[#EFF8FF] text-[#26A4FF]' },
-  beneficiary: { text: 'text-[#D92D20]', chip: 'bg-[#FEF3F2] text-[#D92D20]' },
-  other: { text: 'text-[#101828]', chip: 'bg-[#F2F4F7] text-[#475467]' },
+  salary: { text: 'text-success', chip: 'bg-success-soft text-success' },
+  wallet: { text: 'text-brand', chip: 'bg-brand-soft text-brand' },
+  beneficiary: { text: 'text-danger dark:text-danger-strong', chip: 'bg-danger-soft text-danger dark:text-danger-strong' },
+  other: { text: 'text-ink', chip: 'bg-surface-muted text-ink-secondary' },
 };
 
 export function amountTone(tx: TransactionView): string {

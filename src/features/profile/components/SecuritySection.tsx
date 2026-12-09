@@ -29,13 +29,13 @@ export function SecuritySection({ passwordUpdatedAt }: { passwordUpdatedAt?: str
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="h-11 shrink-0 rounded-xl border-2 border-brand-light bg-white px-7 text-[15px] text-brand-light-hover hover:bg-[#F5FAFF]"
+          className="h-11 shrink-0 rounded-xl border-2 border-brand-light bg-surface px-7 text-[15px] text-brand-light-hover hover:bg-brand-tint"
         >
           Change password
         </button>
       </div>
       {changed && (
-        <p role="status" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#067647]">
+        <p role="status" className="mt-4 inline-flex items-center gap-1.5 text-sm font-medium text-[#067647] dark:text-[#6CE9A6]">
           <CheckIcon size={16} /> Password changed. Other devices have been signed out.
         </p>
       )}

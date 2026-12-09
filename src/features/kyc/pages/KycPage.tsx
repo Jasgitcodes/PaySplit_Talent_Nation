@@ -154,7 +154,7 @@ export function KycPage() {
         </div>
 
         {/* Outer Two-Column Card */}
-        <div className="rounded-3xl border border-border-subtle bg-white p-4 sm:p-5 shadow-xs">
+        <div className="rounded-3xl border border-border-subtle bg-surface p-4 sm:p-5 shadow-xs">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[290px_1fr]">
             <KycStepperSidebar
               activeStep={activeStep}
@@ -162,7 +162,7 @@ export function KycPage() {
               onSelectStep={goToStep}
             />
 
-            <section className="rounded-2xl border border-border-subtle bg-white p-5 sm:p-8 flex flex-col justify-between">
+            <section className="rounded-2xl border border-border-subtle bg-surface p-5 sm:p-8 flex flex-col justify-between">
               {/* Top Step Controls (hidden on the approved / in-review result) */}
               <div className={result ? 'hidden' : 'flex items-center justify-between border-b border-surface-muted pb-4 mb-6'}>
                 <button

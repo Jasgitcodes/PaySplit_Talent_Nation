@@ -58,7 +58,7 @@ export function NotificationsMenu({ onOpenAccount }: { onOpenAccount: () => void
         aria-expanded={open}
         aria-controls={open ? 'notifications-panel' : undefined}
         onClick={() => setOpen((v) => !v)}
-        className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-white text-ink hover:bg-surface-subtle"
+        className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink hover:bg-surface-subtle"
       >
         <BellIcon />
         {unread > 0 && (
@@ -73,7 +73,7 @@ export function NotificationsMenu({ onOpenAccount }: { onOpenAccount: () => void
           id="notifications-panel"
           role="region"
           aria-label="Notifications"
-          className="absolute right-0 z-40 mt-2 w-[min(360px,calc(100vw-2rem))] origin-top-right animate-menu-in overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-xl"
+          className="absolute right-0 z-40 mt-2 w-[min(360px,calc(100vw-2rem))] origin-top-right animate-menu-in overflow-hidden rounded-2xl border border-border-subtle bg-surface shadow-xl"
         >
           <div className="flex items-center justify-between border-b border-border-subtle px-4 py-3">
             <p className="text-sm font-semibold text-ink">Notifications</p>
@@ -102,7 +102,7 @@ export function NotificationsMenu({ onOpenAccount }: { onOpenAccount: () => void
                     <button
                       type="button"
                       onClick={() => openNotification(n)}
-                      className={cn('flex w-full gap-3 px-4 py-3 text-left hover:bg-surface-subtle', !n.read && 'bg-[#F5FAFF]')}
+                      className={cn('flex w-full gap-3 px-4 py-3 text-left hover:bg-surface-subtle', !n.read && 'bg-brand-tint')}
                     >
                       <span
                         aria-hidden="true"

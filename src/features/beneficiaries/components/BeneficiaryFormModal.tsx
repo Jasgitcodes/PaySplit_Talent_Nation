@@ -243,7 +243,7 @@ export function BeneficiaryFormModal({ beneficiary, onClose, onCreated }: Benefi
                     onClick={() => setValue('status', value)}
                     className={cn(
                       'flex-1 rounded-lg text-sm font-medium capitalize transition-colors',
-                      status === value ? 'bg-white text-ink shadow-xs' : 'text-ink-muted hover:text-ink-label',
+                      status === value ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink-label',
                     )}
                   >
                     {value}

@@ -127,7 +127,7 @@ export function BeneficiaryDetailPage() {
 
           <section className="min-w-0 rounded-3xl border border-border-subtle bg-surface-subtle p-2 sm:p-3">
             <h3 className="px-3 py-3 text-xl text-ink">Transfer History</h3>
-            <div className="overflow-hidden rounded-2xl border border-border-subtle bg-white">
+            <div className="overflow-hidden rounded-2xl border border-border-subtle bg-surface">
               <LedgerTable
                 compact
                 tone="beneficiary"
@@ -214,7 +214,7 @@ function AccountDetails({
   };
 
   return (
-    <div className="rounded-3xl border border-border-subtle bg-white p-5">
+    <div className="rounded-3xl border border-border-subtle bg-surface p-5">
       <div className="flex items-start justify-between gap-3">
         <p className="text-sm text-ink-muted">Account Number:</p>
         {canCopy && (

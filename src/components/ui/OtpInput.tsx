@@ -78,7 +78,7 @@ export function OtpInput({
             onKeyDown={(e) => handleKeyDown(index, e)}
             onPaste={handlePaste}
             className={cn(
-              'h-13 w-11 sm:h-14 sm:w-13 rounded-xl border bg-white text-center text-2xl font-medium text-ink outline-none transition-all',
+              'h-13 w-11 sm:h-14 sm:w-13 rounded-xl border bg-surface text-center text-2xl font-medium text-ink outline-none transition-all',
               error
                 ? 'border-danger focus:border-danger focus:ring-3 focus:ring-danger/15'
                 : 'border-border focus:border-brand focus:ring-3 focus:ring-brand/15',

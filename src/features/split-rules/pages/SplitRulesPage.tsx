@@ -90,7 +90,7 @@ export function SplitRulesPage() {
         </button>
       </div>
 
-      <section className="space-y-4 rounded-[28px] border border-border-subtle bg-white p-3 sm:p-4">
+      <section className="space-y-4 rounded-[28px] border border-border-subtle bg-surface p-3 sm:p-4">
         <AllocationSummary
           summary={summaryQuery.data}
           isLoading={summaryQuery.isLoading}
@@ -119,7 +119,7 @@ export function SplitRulesPage() {
             </div>
           )}
 
-          <div className="mt-2 overflow-hidden rounded-2xl border border-border-subtle bg-white">
+          <div className="mt-2 overflow-hidden rounded-2xl border border-border-subtle bg-surface">
             <SplitRulesTable
               rules={items}
               isLoading={rulesQuery.isLoading}

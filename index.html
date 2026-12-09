@@ -9,7 +9,17 @@
       content="PaySplit automatically splits your salary the moment it lands: into savings wallets, bills and the people you support. Set your rules once and get financial clarity every payday."
     />
     <meta name="theme-color" content="#0A0A0B" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('paysplit_theme') || 'system';
+          var d = t === 'dark' || (t === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', d);
+          document.documentElement.style.colorScheme = d ? 'dark' : 'light';
+        } catch (e) {}
+      })();
+    </script>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="canonical" href="%VITE_SITE_URL%/" />
 
@@ -37,7 +47,7 @@
     />
     <meta name="twitter:image" content="%VITE_SITE_URL%/og-image.png" />
   </head>
-  <body class="bg-white text-ink antialiased">
+  <body class="bg-canvas text-ink antialiased">
     <noscript>PaySplit needs JavaScript enabled to run.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>

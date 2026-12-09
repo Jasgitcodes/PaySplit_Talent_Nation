@@ -24,7 +24,7 @@ export function SettingsSection({
         </h2>
         {action}
       </div>
-      <div className="rounded-2xl border border-border-subtle bg-white p-4 sm:p-5">{children}</div>
+      <div className="rounded-2xl border border-border-subtle bg-surface p-4 sm:p-5">{children}</div>
     </section>
   );
 }
@@ -76,7 +76,7 @@ export function PrefixedField({
       </label>
       <div
         className={cn(
-          'flex h-11 overflow-hidden rounded-xl border bg-white transition-colors focus-within:ring-3',
+          'flex h-11 overflow-hidden rounded-xl border bg-surface transition-colors focus-within:ring-3',
           error
             ? 'border-danger focus-within:ring-danger/15'
             : 'border-border focus-within:border-brand focus-within:ring-brand/15',
@@ -114,7 +114,7 @@ export function SaveBar({
   return (
     <div className="mt-4 flex items-center justify-end gap-3">
       {saved && !isDirty ? (
-        <p role="status" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#067647]">
+        <p role="status" className="inline-flex items-center gap-1.5 text-sm font-medium text-[#067647] dark:text-[#6CE9A6]">
           <CheckIcon size={16} /> Saved
         </p>
       ) : (

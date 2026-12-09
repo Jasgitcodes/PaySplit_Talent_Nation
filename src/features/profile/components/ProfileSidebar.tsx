@@ -48,7 +48,7 @@ export function ProfileSummaryCard({ fullName, initials, tier, accountId, member
   return (
     <section
       aria-label="Your profile"
-      className="rounded-3xl bg-[linear-gradient(180deg,#EAF5FF_0%,#F5FAFF_55%,#FFFFFF00_100%)] p-5 sm:p-6"
+      className="rounded-3xl bg-[linear-gradient(180deg,#EAF5FF_0%,#F5FAFF_55%,#FFFFFF00_100%)] p-5 dark:bg-[linear-gradient(180deg,rgba(38,164,255,0.16)_0%,rgba(38,164,255,0.06)_55%,transparent_100%)] sm:p-6"
     >
       <div className="flex items-center gap-5">
         <Avatar
@@ -81,7 +81,7 @@ export function ProfileSummaryCard({ fullName, initials, tier, accountId, member
         type="button"
         onClick={() => fileInput.current?.click()}
         disabled={busy}
-        className="mt-6 h-12 w-full rounded-xl border-2 border-brand-light bg-white text-base text-brand-light-hover hover:bg-[#F5FAFF] disabled:opacity-60"
+        className="mt-6 h-12 w-full rounded-xl border-2 border-brand-light bg-surface text-base text-brand-light-hover hover:bg-brand-tint disabled:opacity-60"
       >
         {upload.isPending ? 'Uploading…' : profileImageUrl ? 'Change profile photo' : 'Add profile photo'}
       </button>

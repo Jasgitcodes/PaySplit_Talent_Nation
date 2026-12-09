@@ -51,7 +51,7 @@ export function AuthLayout({
           aria-labelledby="auth-dialog-title"
           onClick={(e) => e.stopPropagation()}
           className={cn(
-            'relative my-auto w-full animate-dialog-in rounded-2xl outline-none bg-white p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.45)] border border-border-subtle',
+            'relative my-auto w-full animate-dialog-in rounded-2xl outline-none bg-surface p-6 sm:p-8 shadow-[0_24px_64px_rgba(0,0,0,0.45)] border border-border-subtle',
             maxWidth === 'sm' && 'max-w-[420px]',
             maxWidth === 'md' && 'max-w-[460px]',
             maxWidth === 'lg' && 'max-w-[600px]',

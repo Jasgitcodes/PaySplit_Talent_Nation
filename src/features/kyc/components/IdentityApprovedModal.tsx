@@ -36,7 +36,7 @@ function IdentityApprovedDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-[400px] animate-dialog-in rounded-2xl border border-border-subtle bg-white p-6 sm:p-7 text-center shadow-2xl outline-none"
+        className="w-full max-w-[400px] animate-dialog-in rounded-2xl border border-border-subtle bg-surface p-6 sm:p-7 text-center shadow-2xl outline-none"
       >
         {/* Radial checkmark badge matching Modal.png */}
         <div className="relative mx-auto flex h-24 w-24 items-center justify-center">

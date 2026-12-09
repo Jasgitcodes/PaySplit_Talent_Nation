@@ -91,7 +91,7 @@ export function AccountDetailsDialog({ onClose, onLogOut }: AccountDetailsDialog
                     className={cn(
                       'rounded-lg border px-2.5 py-1 text-xs font-medium',
                       index === selected
-                        ? 'border-brand bg-brand-soft text-[#175CD3]'
+                        ? 'border-brand bg-brand-soft text-[#175CD3] dark:text-brand-light'
                         : 'border-border-subtle text-ink-secondary hover:bg-surface-subtle',
                     )}
                   >
@@ -145,7 +145,7 @@ export function AccountDetailsDialog({ onClose, onLogOut }: AccountDetailsDialog
         <button
           type="button"
           onClick={onLogOut}
-          className="h-11 rounded-xl border border-border bg-white text-sm font-medium text-ink-label hover:bg-surface-subtle"
+          className="h-11 rounded-xl border border-border bg-surface text-sm font-medium text-ink-label hover:bg-surface-subtle"
         >
           Log Out
         </button>

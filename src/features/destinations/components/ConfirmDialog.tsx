@@ -43,7 +43,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
-        className="w-full max-w-sm animate-dialog-in rounded-2xl border border-border-subtle bg-white p-6 shadow-xl outline-none"
+        className="w-full max-w-sm animate-dialog-in rounded-2xl border border-border-subtle bg-surface p-6 shadow-xl outline-none"
       >
         <h2 id={titleId} className="text-lg font-semibold text-ink">{title}</h2>
         <div id={descriptionId} className="mt-1.5 text-sm text-ink-muted">{description}</div>

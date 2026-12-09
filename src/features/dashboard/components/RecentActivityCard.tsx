@@ -37,7 +37,7 @@ export function RecentActivityCard() {
         </div>
       </div>
 
-      <div className="mt-2 overflow-hidden rounded-2xl border border-border-subtle bg-white">
+      <div className="mt-2 overflow-hidden rounded-2xl border border-border-subtle bg-surface">
         <TransactionsTable
           variant="compact"
           transactions={items}

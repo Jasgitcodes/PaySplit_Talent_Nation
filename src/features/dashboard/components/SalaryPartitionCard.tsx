@@ -19,7 +19,7 @@ function Donut({ arcs, total }: { arcs: Arc[]; total: number }) {
   const visible = arcs.filter((a) => a.value > 0);
   return (
     <svg viewBox="0 0 220 220" className="h-full w-full -rotate-90" aria-hidden="true">
-      <circle cx="110" cy="110" r={R} fill="none" stroke="#E4E7EC" strokeWidth="12" />
+      <circle cx="110" cy="110" r={R} fill="none" stroke="var(--color-border-subtle)" strokeWidth="12" />
       {total > 0 &&
         visible.map((arc) => {
           const length = (arc.value / total) * C;
@@ -41,7 +41,7 @@ function Donut({ arcs, total }: { arcs: Arc[]; total: number }) {
           offset += length;
           return el;
         })}
-      <circle cx="110" cy="110" r="74" fill="none" stroke="#D0D5DD" strokeWidth="1" strokeDasharray="4 5" />
+      <circle cx="110" cy="110" r="74" fill="none" stroke="var(--color-border)" strokeWidth="1" strokeDasharray="4 5" />
     </svg>
   );
 }
@@ -76,7 +76,7 @@ export function SalaryPartitionCard({ summary, isLoading }: { summary: Dashboard
           See rules <ChevronRightIcon size={18} />
         </Link>
       </div>
-      <div className="rounded-2xl border border-border-subtle bg-white p-5">
+      <div className="rounded-2xl border border-border-subtle bg-surface p-5">
         {isLoading ? (
           <div className="mx-auto my-10 h-56 w-56 animate-pulse rounded-full bg-surface-muted" />
         ) : (
@@ -85,7 +85,7 @@ export function SalaryPartitionCard({ summary, isLoading }: { summary: Dashboard
               total={total}
               arcs={[
                 { value: toWallets, color: '#53B1FD' },
-                { value: toBeneficiaries, color: '#101828' },
+                { value: toBeneficiaries, color: 'var(--color-ink)' },
               ]}
             />
             <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
@@ -101,7 +101,7 @@ export function SalaryPartitionCard({ summary, isLoading }: { summary: Dashboard
         )}
         <div className="mt-4 flex flex-col gap-4 sm:flex-row sm:gap-6">
           <Legend amount={toWallets} label="Wallets" color="#53B1FD" to="/app/destinations" />
-          <Legend amount={toBeneficiaries} label="Beneficiaries" color="#101828" to="/app/destinations?tab=beneficiaries" />
+          <Legend amount={toBeneficiaries} label="Beneficiaries" color="var(--color-ink)" to="/app/destinations?tab=beneficiaries" />
         </div>
       </div>
     </section>

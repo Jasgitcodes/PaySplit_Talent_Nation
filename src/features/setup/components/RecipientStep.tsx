@@ -100,7 +100,7 @@ export function RecipientStep({ onBack, onNext }: RecipientStepProps) {
         fallback="Unable to add the beneficiary."
       />
       {existingBeneficiaries.length > 0 && (
-        <p className="mb-4 rounded-xl bg-brand-tint px-3.5 py-2.5 text-sm text-[#026AA2]">
+        <p className="mb-4 rounded-xl bg-brand-tint px-3.5 py-2.5 text-sm text-[#026AA2] dark:text-brand-light">
           You already have {existingBeneficiaries.length} recipient{existingBeneficiaries.length > 1 ? 's' : ''}. Add
           another, or leave the bank empty and continue.
         </p>

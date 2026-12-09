@@ -37,7 +37,7 @@ export function AllocationSummary({ summary, isLoading, isError, onRetry }: Allo
   const percent = summary.allocatedPercent ?? Math.round((summary.totalAllocated / base) * 100);
 
   return (
-    <section className="rounded-3xl bg-[linear-gradient(180deg,#EAF4FF_0%,#F5FAFF_60%,#FFFFFF_100%)] p-5 sm:p-7">
+    <section className="rounded-3xl bg-[linear-gradient(180deg,#EAF4FF_0%,#F5FAFF_60%,#FFFFFF_100%)] p-5 dark:border dark:border-border-subtle dark:bg-[linear-gradient(180deg,rgba(38,164,255,0.16)_0%,rgba(38,164,255,0.06)_60%,var(--color-surface)_100%)] sm:p-7">
       <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <p className="text-sm text-ink-secondary">Monthly Salary Baseline</p>

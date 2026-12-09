@@ -39,7 +39,7 @@ export function PageHeader({ title, crumbs }: { title: string; crumbs: Crumb[] }
 /** The large white rounded panel every Destinations screen sits in. */
 export function Panel({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <section className={cn('rounded-[28px] border border-border-subtle bg-white p-4 sm:p-6', className)}>{children}</section>
+    <section className={cn('rounded-[28px] border border-border-subtle bg-surface p-4 sm:p-6', className)}>{children}</section>
   );
 }
 
@@ -61,7 +61,7 @@ export function TableCard({
         <h2 className="text-lg font-medium text-ink sm:text-xl">{title}</h2>
         {actions && <div className="flex flex-col gap-2 sm:flex-row sm:items-center">{actions}</div>}
       </div>
-      <div className="mt-2 overflow-hidden rounded-2xl border border-border-subtle bg-white">{children}</div>
+      <div className="mt-2 overflow-hidden rounded-2xl border border-border-subtle bg-surface">{children}</div>
       {footer}
     </div>
   );
@@ -92,7 +92,7 @@ export function SegmentedControl<T extends string>({ value, onChange, options, a
             onClick={() => onChange(option.value)}
             className={cn(
               'whitespace-nowrap rounded-lg px-3 py-1.5 text-sm font-medium transition-colors sm:text-[15px]',
-              active ? 'bg-white text-ink shadow-xs' : 'text-ink-label hover:text-ink',
+              active ? 'bg-surface text-ink shadow-xs' : 'text-ink-label hover:text-ink',
             )}
           >
             {option.label}
@@ -123,7 +123,7 @@ export function SearchField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="h-10 w-full rounded-xl border border-border-subtle bg-white pl-10 pr-3 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-brand focus:ring-3 focus:ring-brand/15"
+        className="h-10 w-full rounded-xl border border-border-subtle bg-surface pl-10 pr-3 text-[15px] text-ink outline-none placeholder:text-ink-muted focus:border-brand focus:ring-3 focus:ring-brand/15"
       />
     </label>
   );
@@ -198,7 +198,7 @@ export function TablePagination({ page, totalPages, shown, total, noun = 'activi
             aria-label="Previous page"
             disabled={page <= 1}
             onClick={() => onPageChange(page - 1)}
-            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-label hover:bg-white disabled:text-border disabled:hover:bg-transparent"
+            className="flex h-9 w-9 items-center justify-center rounded-full text-ink-label hover:bg-surface disabled:text-border disabled:hover:bg-transparent"
           >
             <ChevronLeftIcon size={18} />
           </button>
@@ -215,7 +215,7 @@ export function TablePagination({ page, totalPages, shown, total, noun = 'activi
                 onClick={() => onPageChange(p)}
                 className={cn(
                   'h-9 min-w-9 rounded-full px-2 text-sm font-medium',
-                  p === page ? 'bg-ink text-white' : 'text-ink-label hover:bg-white',
+                  p === page ? 'bg-ink text-surface' : 'text-ink-label hover:bg-surface',
                 )}
               >
                 {p}
@@ -227,7 +227,7 @@ export function TablePagination({ page, totalPages, shown, total, noun = 'activi
             aria-label="Next page"
             disabled={page >= totalPages}
             onClick={() => onPageChange(page + 1)}
-            className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink-label shadow-xs hover:bg-surface-muted disabled:bg-transparent disabled:text-border disabled:shadow-none"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-surface text-ink-label shadow-xs hover:bg-surface-muted disabled:bg-transparent disabled:text-border disabled:shadow-none"
           >
             <ChevronRightIcon size={18} />
           </button>

@@ -139,7 +139,7 @@ function RangeMenu({ value, label, onChange }: { value: string; label: string; o
         </svg>
       </button>
       {open && (
-        <ul role="listbox" className="absolute right-0 z-20 mt-2 w-48 rounded-xl border border-border-subtle bg-white p-1 shadow-lg">
+        <ul role="listbox" className="absolute right-0 z-20 mt-2 w-48 rounded-xl border border-border-subtle bg-surface p-1 shadow-lg">
           {RANGE_PRESETS.map((preset) => (
             <li key={preset.id}>
               <button
@@ -152,7 +152,7 @@ function RangeMenu({ value, label, onChange }: { value: string; label: string; o
                 }}
                 className={cn(
                   'w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-surface-subtle',
-                  preset.id === value ? 'font-medium text-[#175CD3]' : 'text-ink-label',
+                  preset.id === value ? 'font-medium text-[#175CD3] dark:text-brand-light' : 'text-ink-label',
                 )}
               >
                 {preset.label}
@@ -197,7 +197,7 @@ export function CashFlowChart() {
   const tickLabel = (t: number) => (hasData ? compactNaira((max / 3) * t) : `₦${t === 0 ? 0 : t * 20}`);
 
   return (
-    <div className="rounded-3xl border border-border-subtle bg-white p-4 sm:p-6">
+    <div className="rounded-3xl border border-border-subtle bg-surface p-4 sm:p-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <h2 className="text-lg text-ink">Salary Allocation &amp; Split Cash Flow</h2>
@@ -300,7 +300,7 @@ export function CashFlowChart() {
                           <div
                             className={cn(
                               'absolute left-[10%] right-[10%] top-1/2 rounded-b-xl border-b-2 border-ink transition-colors',
-                              isActive ? 'bg-ink' : 'bg-[linear-gradient(0deg,#1018281A_0%,#10182803_100%)]',
+                              isActive ? 'bg-ink' : 'bg-[linear-gradient(0deg,#1018281A_0%,#10182803_100%)] dark:bg-[linear-gradient(0deg,#F2F4F726_0%,#F2F4F705_100%)]',
                             )}
                             style={{ height: height(bucket.toBeneficiaries) }}
                           />
@@ -308,7 +308,7 @@ export function CashFlowChart() {
                         {isActive && hasData && (
                           <>
                             <div aria-hidden="true" className="absolute -bottom-[9%] -top-[9%] right-0 border-r-2 border-dashed border-ink" />
-                            <span aria-hidden="true" className="absolute right-0 top-1/2 h-3 w-3 -translate-y-1/2 translate-x-1/2 rounded-full border-2 border-brand-light bg-white" />
+                            <span aria-hidden="true" className="absolute right-0 top-1/2 h-3 w-3 -translate-y-1/2 translate-x-1/2 rounded-full border-2 border-brand-light bg-surface" />
                           </>
                         )}
                       </div>
@@ -319,7 +319,7 @@ export function CashFlowChart() {
                 {active && hasData && activeIndex !== null && (
                   <div
                     role="status"
-                    className="pointer-events-none absolute top-[22%] z-10 w-max rounded-xl border border-border-subtle bg-white px-4 py-3 text-sm shadow-lg"
+                    className="pointer-events-none absolute top-[22%] z-10 w-max rounded-xl border border-border-subtle bg-surface px-4 py-3 text-sm shadow-lg"
                     style={
                       activeIndex >= buckets.length / 2
                         ? { right: `${((buckets.length - activeIndex) / buckets.length) * 100}%`, marginRight: 14 }

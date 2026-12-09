@@ -13,13 +13,13 @@ const PersonIcon = () => (
 
 export function OnboardingBanner({ onOpen }: { onOpen: () => void }) {
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border border-[#B2DDFF] bg-[linear-gradient(90deg,#F5FAFF_0%,#FFFFFF_100%)] p-4 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+    <div className="flex flex-col gap-4 rounded-2xl border border-[#B2DDFF] bg-[linear-gradient(90deg,#F5FAFF_0%,#FFFFFF_100%)] p-4 dark:border-brand/30 dark:bg-[linear-gradient(90deg,rgba(38,164,255,0.14)_0%,var(--color-surface)_100%)] sm:flex-row sm:items-center sm:justify-between sm:px-6">
       <div className="flex items-center gap-4">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D1E9FF] text-brand-light-hover">
           <PersonIcon />
         </span>
         <div>
-          <p className="text-[15px] font-medium text-[#175CD3]">Complete Onboarding</p>
+          <p className="text-[15px] font-medium text-[#175CD3] dark:text-brand-light">Complete Onboarding</p>
           <p className="text-sm text-ink-secondary">Verify your account to unlock splitting and get a dedicated account number</p>
         </div>
       </div>
@@ -69,7 +69,7 @@ interface StepProps {
 function Step({ title, description, done, pendingLabel, action }: StepProps) {
   const startClass = 'rounded-lg bg-brand-light px-3 py-1.5 text-xs font-medium text-white hover:bg-brand-light-hover';
   return (
-    <li className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-white px-4 py-3.5">
+    <li className="flex items-center justify-between gap-3 rounded-xl border border-border-subtle bg-surface px-4 py-3.5">
       <div className="min-w-0">
         <p className="text-sm font-medium text-ink">{title}</p>
         <p className="text-xs text-ink-muted">{description}</p>
@@ -104,7 +104,7 @@ export function OnboardingChecklistDialog({ view, onClose, onStartSetup }: Onboa
   return (
     <CornerDialog label="Complete Onboarding" onClose={onClose} className="bg-surface-subtle">
       <p className="px-5 pb-3 pt-4 text-sm font-medium text-ink-label">Complete Onboarding</p>
-      <div className="mx-2 mb-2 rounded-2xl bg-white">
+      <div className="mx-2 mb-2 rounded-2xl bg-surface">
         <div className="flex items-center justify-between gap-4 px-4 py-4">
           <div>
             <h2 className="text-xl font-semibold leading-tight text-ink">Complete your account setup</h2>

@@ -122,8 +122,8 @@ export function IdentityVerificationStep({
           className={cn(
             'flex items-start justify-between rounded-xl border p-3.5 text-left transition-colors',
             region === 'nigeria'
-              ? 'border-ink bg-white ring-1 ring-ink'
-              : 'border-border-subtle bg-white hover:border-border',
+              ? 'border-ink bg-surface ring-1 ring-ink'
+              : 'border-border-subtle bg-surface hover:border-border',
           )}
         >
           <div>
@@ -149,8 +149,8 @@ export function IdentityVerificationStep({
           className={cn(
             'flex items-start justify-between rounded-xl border p-3.5 text-left transition-colors',
             region === 'international'
-              ? 'border-ink bg-white ring-1 ring-ink'
-              : 'border-border-subtle bg-white hover:border-border',
+              ? 'border-ink bg-surface ring-1 ring-ink'
+              : 'border-border-subtle bg-surface hover:border-border',
           )}
         >
           <div>
@@ -185,7 +185,7 @@ export function IdentityVerificationStep({
               className={cn(
                 'rounded-lg px-3.5 py-2 text-xs font-semibold transition-all',
                 nigeriaMethod === 'bvn'
-                  ? 'bg-white text-ink shadow-xs'
+                  ? 'bg-surface text-ink shadow-xs'
                   : 'text-ink-muted hover:text-ink',
               )}
             >
@@ -200,7 +200,7 @@ export function IdentityVerificationStep({
               className={cn(
                 'rounded-lg px-3.5 py-2 text-xs font-semibold transition-all',
                 nigeriaMethod === 'nin'
-                  ? 'bg-white text-ink shadow-xs'
+                  ? 'bg-surface text-ink shadow-xs'
                   : 'text-ink-muted hover:text-ink',
               )}
             >
@@ -215,7 +215,7 @@ export function IdentityVerificationStep({
             placeholder={nigeriaMethod === 'bvn' ? 'e.g., 22234918239' : 'Enter 11-digit NIN'}
             value={idNumber}
             onChange={(e) => setIdNumber(e.target.value.replace(/\D/g, '').slice(0, 11))}
-            className="h-11 w-full rounded-xl border border-border bg-white px-3.5 text-[15px] text-ink placeholder:text-ink-muted outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
+            className="h-11 w-full rounded-xl border border-border bg-surface px-3.5 text-[15px] text-ink placeholder:text-ink-muted outline-none focus:border-brand focus:ring-3 focus:ring-brand/15"
           />
 
           <p className="text-xs leading-relaxed text-ink-muted">
@@ -250,7 +250,7 @@ export function IdentityVerificationStep({
               className={cn(
                 'rounded-lg px-3.5 py-2 text-xs font-semibold transition-all',
                 docType === 'passport'
-                  ? 'bg-white text-ink shadow-xs'
+                  ? 'bg-surface text-ink shadow-xs'
                   : 'text-ink-muted hover:text-ink',
               )}
             >
@@ -265,7 +265,7 @@ export function IdentityVerificationStep({
               className={cn(
                 'rounded-lg px-3.5 py-2 text-xs font-semibold transition-all',
                 docType === 'drivers_license'
-                  ? 'bg-white text-ink shadow-xs'
+                  ? 'bg-surface text-ink shadow-xs'
                   : 'text-ink-muted hover:text-ink',
               )}
             >
@@ -278,7 +278,7 @@ export function IdentityVerificationStep({
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => handleDrop(e, 'front')}
             onClick={() => frontInputRef.current?.click()}
-            className="cursor-pointer rounded-xl border border-dashed border-border bg-white p-6 text-center hover:border-brand hover:bg-[#F8FBFF] transition-colors"
+            className="cursor-pointer rounded-xl border border-dashed border-border bg-surface p-6 text-center hover:border-brand hover:bg-brand-tint transition-colors"
           >
             <input
               ref={frontInputRef}
@@ -319,7 +319,7 @@ export function IdentityVerificationStep({
               onDragOver={(e) => e.preventDefault()}
               onDrop={(e) => handleDrop(e, 'back')}
               onClick={() => backInputRef.current?.click()}
-              className="cursor-pointer rounded-xl border border-dashed border-border bg-white p-4 text-center hover:border-brand hover:bg-[#F8FBFF] transition-colors"
+              className="cursor-pointer rounded-xl border border-dashed border-border bg-surface p-4 text-center hover:border-brand hover:bg-brand-tint transition-colors"
             >
               <input
                 ref={backInputRef}

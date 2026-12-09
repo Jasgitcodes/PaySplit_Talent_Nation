@@ -33,7 +33,7 @@ export function CornerDialog({ label, onClose, children, isBusy = false, classNa
         aria-modal="true"
         aria-label={label}
         className={cn(
-          'absolute left-4 right-4 top-4 max-h-[calc(100dvh-2rem)] animate-menu-in overflow-y-auto rounded-2xl bg-white shadow-2xl outline-none sm:left-auto sm:right-6 sm:top-4 sm:w-[400px]',
+          'absolute left-4 right-4 top-4 max-h-[calc(100dvh-2rem)] animate-menu-in overflow-y-auto rounded-2xl bg-surface shadow-2xl outline-none sm:left-auto sm:right-6 sm:top-4 sm:w-[400px]',
           className,
         )}
       >

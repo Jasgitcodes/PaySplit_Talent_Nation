@@ -47,7 +47,7 @@ export function WelcomePage() {
 
       {/* 2-Step Overview Cards */}
       <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div className="rounded-xl border border-border-subtle bg-white p-4 text-left">
+        <div className="rounded-xl border border-border-subtle bg-surface p-4 text-left">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-ink-muted">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />
@@ -60,7 +60,7 @@ export function WelcomePage() {
           <p className="mt-1 text-xs text-ink-muted">Biometric liveness</p>
         </div>
 
-        <div className="rounded-xl border border-border-subtle bg-white p-4 text-left">
+        <div className="rounded-xl border border-border-subtle bg-surface p-4 text-left">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-muted px-2.5 py-1 text-xs font-medium text-ink-muted">
             <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M12 2l2.9 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l7.1-1.01L12 2z" />

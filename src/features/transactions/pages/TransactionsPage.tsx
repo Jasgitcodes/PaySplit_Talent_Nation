@@ -59,7 +59,7 @@ export function TransactionsPage() {
         <ExportStatementButton filters={filters} />
       </div>
 
-      <section className="rounded-[28px] border border-border-subtle bg-white p-2 sm:p-3">
+      <section className="rounded-[28px] border border-border-subtle bg-surface p-2 sm:p-3">
         <div className="rounded-3xl border border-border-subtle bg-surface-subtle p-2 sm:p-3">
           <div className="flex flex-col gap-3 px-3 py-2 sm:flex-row sm:items-center sm:justify-between">
             <h2 className="text-lg font-medium text-ink">Transaction &amp; Splits History</h2>
@@ -75,7 +75,7 @@ export function TransactionsPage() {
             </div>
           </div>
 
-          <div className="mt-2 overflow-hidden rounded-2xl border border-border-subtle bg-white">
+          <div className="mt-2 overflow-hidden rounded-2xl border border-border-subtle bg-surface">
             <TransactionsTable
               transactions={items}
               isLoading={query.isLoading}

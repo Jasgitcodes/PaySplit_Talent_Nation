@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Avatar } from '../ui/Avatar';
 import { PaySplitLogo } from '../ui/PaySplitLogo';
+import { ThemeToggleButton } from '../ui/ThemeToggle';
 import { useAuth } from '../../features/auth/hooks/useAuth';
 import { SignOutDialog } from '../../features/auth/components/SignOutDialog';
 import { AccountDetailsDialog } from '../../features/salary-account/components/AccountDetailsDialog';
@@ -31,17 +32,17 @@ export function AppShell({ children, fullBleed = false }: AppShellProps) {
 
   const initials = `${user?.firstName?.[0] ?? ''}${user?.lastName?.[0] ?? ''}`.toUpperCase() || 'U';
   const iconButton =
-    'flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-white text-ink hover:bg-surface-subtle';
+    'flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink hover:bg-surface-subtle transition-colors';
 
   return (
-    <div className="min-h-screen bg-[#FCFCFD] text-ink">
+    <div className="min-h-screen bg-canvas text-ink">
       <a
         href="#main-content"
-        className="sr-only z-50 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-ink shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+        className="sr-only z-50 rounded-lg bg-surface px-4 py-2 text-sm font-semibold text-ink shadow-lg focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-30 border-b border-border-subtle bg-white">
+      <header className="sticky top-0 z-30 border-b border-border-subtle bg-surface">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:h-[72px] sm:px-6 lg:px-8">
           <Link to="/app" aria-label="PaySplit dashboard" className="flex items-center gap-2.5 rounded-lg">
             <PaySplitLogo showWordmark />
@@ -79,6 +80,8 @@ export function AppShell({ children, fullBleed = false }: AppShellProps) {
               </svg>
             </Link>
 
+            <ThemeToggleButton />
+
             <NotificationsMenu onOpenAccount={() => setDialog('account')} />
 
             <button
@@ -86,7 +89,7 @@ export function AppShell({ children, fullBleed = false }: AppShellProps) {
               onClick={() => setDialog('account')}
               aria-haspopup="dialog"
               aria-label={`Account: ${user?.firstName ?? 'your account'}`}
-              className="flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-white pl-1.5 pr-3 text-sm font-medium text-ink hover:bg-surface-subtle"
+              className="flex h-10 items-center gap-2 rounded-xl border border-border-subtle bg-surface pl-1.5 pr-3 text-sm font-medium text-ink hover:bg-surface-subtle transition-colors"
             >
               <Avatar src={user?.profileImageUrl} initials={initials} className="h-7 w-7 text-xs" />
               <span className="hidden sm:inline">{user?.firstName ?? 'Account'}</span>

@@ -38,7 +38,7 @@ export function SetupStepper({ activeIndex, canSelect, onSelect }: SetupStepperP
                   'flex h-11 w-11 items-center justify-center rounded-xl border transition-colors',
                   isReached
                     ? 'border-transparent bg-[#D1ECFF] text-brand'
-                    : 'border-border bg-white text-ink-muted',
+                    : 'border-border bg-surface text-ink-muted',
                 )}
               >
                 {step.icon}

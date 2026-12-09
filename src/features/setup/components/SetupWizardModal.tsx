@@ -25,17 +25,17 @@ export function SetupWizardModal({ onClose, onComplete }: SetupWizardModalProps)
   useDialog(panelRef, { onClose });
 
   return (
-    <div className="fixed inset-0 z-50 flex animate-overlay-in items-start justify-center overflow-y-auto bg-overlay/60 p-4 backdrop-blur-sm sm:items-center">
+    <div className="fixed inset-0 z-50 flex animate-overlay-in items-start justify-center overflow-y-auto bg-overlay/60 p-4 py-8 backdrop-blur-sm">
       <div
         ref={panelRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="setup-wizard-title"
-        className="relative my-8 w-full max-w-[680px] animate-dialog-in overflow-hidden rounded-3xl bg-white shadow-2xl outline-none"
+        className="relative my-auto w-full max-w-[680px] animate-dialog-in overflow-hidden rounded-3xl border border-border-subtle bg-surface shadow-2xl outline-none"
       >
         <div
           aria-hidden="true"
-          className="absolute inset-x-0 top-0 h-28 bg-[radial-gradient(120%_80%_at_20%_0%,#E4E7EC_0%,transparent_60%),radial-gradient(90%_70%_at_85%_0%,#F2F4F7_0%,transparent_65%)]"
+          className="absolute inset-x-0 top-0 h-28 bg-[radial-gradient(120%_80%_at_20%_0%,#E4E7EC_0%,transparent_60%),radial-gradient(90%_70%_at_85%_0%,#F2F4F7_0%,transparent_65%)] dark:bg-[radial-gradient(120%_80%_at_20%_0%,rgba(38,164,255,0.12)_0%,transparent_60%),radial-gradient(90%_70%_at_85%_0%,rgba(255,255,255,0.05)_0%,transparent_65%)]"
         />
         <button
           type="button"

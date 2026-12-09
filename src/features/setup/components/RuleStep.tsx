@@ -211,7 +211,7 @@ export function RuleStep({ preferredWalletId, preferredBeneficiaryId, onComplete
                 onClick={() => setMethod(value)}
                 className={cn(
                   'rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-                  method === value ? 'bg-white text-ink shadow-xs' : 'text-ink-muted hover:text-ink-label',
+                  method === value ? 'bg-surface text-ink shadow-xs' : 'text-ink-muted hover:text-ink-label',
                 )}
               >
                 {label}
@@ -287,7 +287,7 @@ function DestinationOption({ selected, title, description, icon, ...inputProps }
 const WalletIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
     <path d="M9 3h6l-1.5 3h-3zM10.5 6.5C6 8.5 4 12.3 4 15.6 4 19.2 7 21 12 21s8-1.8 8-5.4c0-3.3-2-7.1-6.5-9.1z" />
-    <text x="12" y="17.5" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff">$</text>
+    <text x="12" y="17.5" textAnchor="middle" fontSize="8" fontWeight="700" className="fill-surface">$</text>
   </svg>
 );
 

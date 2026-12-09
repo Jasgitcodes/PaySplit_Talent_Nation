@@ -35,7 +35,7 @@ export function StatCard({
     </>
   );
   const classes = cn(
-    'flex flex-col rounded-3xl bg-[linear-gradient(180deg,#EAF6FF_0%,#F7FBFF_60%,#FFFFFF_100%)] p-6 text-left',
+    'flex flex-col rounded-3xl bg-[linear-gradient(180deg,#EAF6FF_0%,#F7FBFF_60%,#FFFFFF_100%)] p-6 text-left dark:border dark:border-border-subtle dark:bg-[linear-gradient(180deg,rgba(38,164,255,0.16)_0%,rgba(38,164,255,0.06)_60%,var(--color-surface)_100%)]',
     className,
   );
   return onClick ? (
@@ -86,7 +86,7 @@ export function LinkedRuleCard({ rule, onReconfigure, onCreate, layout = 'row' }
 
   if (!rule) {
     return (
-      <div className={cn('rounded-3xl border border-border-subtle bg-white p-5 sm:p-6', layout === 'row' && 'sm:flex sm:items-center sm:justify-between')}>
+      <div className={cn('rounded-3xl border border-border-subtle bg-surface p-5 sm:p-6', layout === 'row' && 'sm:flex sm:items-center sm:justify-between')}>
         <div>
           <p className="text-[15px] font-medium text-ink">No split rule yet</p>
           <p className="mt-1 text-sm text-ink-muted">Create a rule to send part of every salary here automatically.</p>
@@ -102,7 +102,7 @@ export function LinkedRuleCard({ rule, onReconfigure, onCreate, layout = 'row' }
 
   if (layout === 'stacked') {
     return (
-      <div className="rounded-3xl border border-border-subtle bg-white p-5">
+      <div className="rounded-3xl border border-border-subtle bg-surface p-5">
         <p className="text-[15px] text-ink-secondary">{label}</p>
         <p className="mt-1 text-2xl font-medium text-ink">
           {formatRuleValue(rule)}
@@ -115,7 +115,7 @@ export function LinkedRuleCard({ rule, onReconfigure, onCreate, layout = 'row' }
   }
 
   return (
-    <div className="flex flex-col gap-4 rounded-3xl border border-border-subtle bg-white p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+    <div className="flex flex-col gap-4 rounded-3xl border border-border-subtle bg-surface p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
       <div>
         <p className="text-[15px] text-ink-secondary">{label}</p>
         <p className="mt-1 text-2xl font-medium text-ink">

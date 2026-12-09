@@ -25,7 +25,7 @@ export function Button({
         variant === 'primary' &&
           'bg-brand text-white hover:bg-brand-hover active:bg-brand-active shadow-xs',
         variant === 'secondary' &&
-          'bg-white text-ink-label border border-border hover:bg-surface-subtle active:bg-surface-muted',
+          'bg-surface text-ink-label border border-border hover:bg-surface-subtle active:bg-surface-muted',
         variant === 'ghost' &&
           'bg-transparent text-ink-secondary hover:bg-surface-muted',
         fullWidth && 'w-full',

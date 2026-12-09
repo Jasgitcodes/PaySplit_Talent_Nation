@@ -1,4 +1,5 @@
 import { AppShell } from '../../../components/layout/AppShell';
+import { ThemeSelector } from '../../../components/ui/ThemeToggle';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { PageHeader } from '../../destinations/components/controls';
 import { useDashboardSummaryQuery } from '../../dashboard/api/dashboard.queries';
@@ -10,6 +11,7 @@ import { NotificationSettings } from '../components/NotificationSettings';
 import { PersonalDetailsForm } from '../components/PersonalDetailsForm';
 import { AccountDetailsCard, HelpCard, ProfileSummaryCard, WalletsCard } from '../components/ProfileSidebar';
 import { SecuritySection } from '../components/SecuritySection';
+import { SettingsSection } from '../components/profile-ui';
 
 const FormSkeleton = ({ rows = 2 }: { rows?: number }) => (
   <div className="space-y-3 p-2" aria-busy="true">
@@ -41,7 +43,7 @@ export function ProfilePage() {
     <AppShell>
       <PageHeader title="Profile & Setting" crumbs={[{ label: 'Dashboard', to: '/app' }, { label: 'Profile & Setting' }]} />
 
-      <div className="rounded-[28px] border border-border-subtle bg-white p-3 sm:p-5">
+      <div className="rounded-[28px] border border-border-subtle bg-surface p-3 sm:p-5">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,540px)_minmax(0,1fr)]">
           <div className="space-y-5">
             <ProfileSummaryCard
@@ -75,6 +77,15 @@ export function ProfilePage() {
             )}
             {incomeQuery.isPending ? <FormSkeleton /> : <IncomeSettingsForm income={incomeQuery.data} />}
             <NotificationSettings initial={profile?.notificationPreferences} />
+            <SettingsSection title="Appearance">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <p className="text-base text-ink">Theme</p>
+                  <p className="mt-1 text-[15px] text-ink-muted">Choose light, dark, or match your system appearance</p>
+                </div>
+                <ThemeSelector />
+              </div>
+            </SettingsSection>
             <SecuritySection passwordUpdatedAt={profile?.passwordUpdatedAt} />
             {profileQuery.isError && (
               <p className="px-5 pb-3 text-sm text-danger-strong">

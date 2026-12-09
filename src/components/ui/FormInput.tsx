@@ -34,7 +34,7 @@ export const FormInput = forwardRef<HTMLInputElement, FormInputProps>(
             aria-invalid={Boolean(error)}
             aria-describedby={[describedBy, hasMessage ? messageId : undefined].filter(Boolean).join(' ') || undefined}
             className={cn(
-              'w-full h-11 rounded-xl border bg-white px-3.5 text-[15px] text-ink placeholder:text-ink-muted transition-colors outline-none',
+              'w-full h-11 rounded-xl border bg-surface px-3.5 text-[15px] text-ink placeholder:text-ink-muted transition-colors outline-none',
               isPassword && 'pr-11',
               error
                 ? 'border-danger focus:border-danger focus:ring-3 focus:ring-danger/15'

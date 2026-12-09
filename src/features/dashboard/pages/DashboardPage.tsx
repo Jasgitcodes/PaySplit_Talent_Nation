@@ -70,7 +70,7 @@ export function DashboardPage() {
 
         <SummaryCards summary={summary} isLoading={summaryQuery.isLoading} onViewAccount={() => setDialog('account')} />
 
-        <div className="grid gap-4 rounded-[32px] border border-border-subtle bg-white p-3 sm:p-4 xl:grid-cols-[minmax(0,1fr)_400px]">
+        <div className="grid gap-4 rounded-[32px] border border-border-subtle bg-surface p-3 sm:p-4 xl:grid-cols-[minmax(0,1fr)_400px]">
           <div className="min-w-0 space-y-4">
             <CashFlowChart />
             <RecentActivityCard />
