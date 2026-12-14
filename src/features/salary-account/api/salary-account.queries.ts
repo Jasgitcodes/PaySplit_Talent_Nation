@@ -14,7 +14,7 @@ export function useSimulateCreditMutation() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: salaryAccountApi.simulateCredit,
-    meta: { successMessage: 'Salary credit simulated. Your splits will run shortly.' },
+    meta: { successMessage: 'Salary credit simulated. Splits will run shortly.' },
     onSuccess: () => queryClient.invalidateQueries(),
   });
 }

@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { authApi } from './auth.api';
 import { useAuth } from '../hooks/useAuth';
+import { isAdminRole } from '../utils/role';
 import type { LoginDto, SetPasswordDto } from '../types/auth.types';
 
 export const authKeys = {
@@ -30,9 +31,15 @@ export function useAdminLoginMutation() {
   const { setSession } = useAuth();
   return useMutation({
     mutationFn: (dto: LoginDto) => authApi.adminLogin(dto),
-    // The admin endpoint only issues admin sessions, so default the role for the route guards.
+    // The admin endpoint only issues admin sessions, so ensure the role is admin for the route guards.
     onSuccess: (session) =>
-      setSession({ ...session, user: { ...session.user, role: session.user.role ?? 'admin' } }, true),
+      setSession(
+        {
+          ...session,
+          user: { ...session.user, role: isAdminRole(session.user?.role) ? session.user.role : 'admin' },
+        },
+        true,
+      ),
   });
 }
 

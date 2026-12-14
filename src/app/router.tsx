@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate, type RouteObject } from 'react-router-dom';
-import { AdminRoute, GuestRoute, ProtectedRoute } from '../features/auth/components/RouteGuards';
+import { AdminGuestRoute, AdminRoute, GuestRoute, ProtectedRoute } from '../features/auth/components/RouteGuards';
 import { RootLayout, RouteFallback, type RouteHandle } from './RootLayout';
 import { NotFoundPage, RouteErrorPage } from './ErrorPages';
 
@@ -43,6 +43,11 @@ export const router = createBrowserRouter([
             () => import('../features/auth/pages/ForgotPasswordPage').then((m) => ({ Component: m.ForgotPasswordPage })),
             { title: 'Reset your password' },
           ),
+        ],
+      },
+      {
+        element: <AdminGuestRoute />,
+        children: [
           page(
             '/admin/login',
             () => import('../features/auth/pages/AdminLoginPage').then((m) => ({ Component: m.AdminLoginPage })),
@@ -92,15 +97,11 @@ export const router = createBrowserRouter([
           {
             element: <AdminRoute />,
             children: [
-              {
-                path: '/admin',
-                handle: signedIn('Admin'),
-                element: (
-                  <main id="main-content" className="p-8 text-lg font-medium text-ink">
-                    Admin Dashboard (Next Layer)
-                  </main>
-                ),
-              },
+              page('/admin', () => import('../features/admin/pages/AdminOverviewPage').then((m) => ({ Component: m.AdminOverviewPage })), signedIn('Admin Overview')),
+              page('/admin/users', () => import('../features/admin/pages/AdminManageUsersPage').then((m) => ({ Component: m.AdminManageUsersPage })), signedIn('Manage Users')),
+              page('/admin/users/:id', () => import('../features/admin/pages/AdminUserDetailPage').then((m) => ({ Component: m.AdminUserDetailPage })), signedIn('User Details')),
+              page('/admin/salary-payments', () => import('../features/admin/pages/AdminSalaryPaymentsPage').then((m) => ({ Component: m.AdminSalaryPaymentsPage })), signedIn('Salary Payments')),
+              page('/admin/settings', () => import('../features/admin/pages/AdminSettingsPage').then((m) => ({ Component: m.AdminSettingsPage })), signedIn('Admin Settings')),
             ],
           },
         ],

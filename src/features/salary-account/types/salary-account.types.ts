@@ -26,6 +26,7 @@ export interface SalaryAccount {
 
 /** POST /salary-account/simulate-credit. `amount` is in kobo (₦850,000 = 85000000). */
 export interface SimulateCreditDto {
+  userId?: string;
   amount: number;
   senderName?: string;
   narration?: string;
