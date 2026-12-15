@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
@@ -9,15 +9,19 @@ import { Combobox } from '../../../components/ui/Combobox';
 import { CornerDialog } from '../../../components/ui/CornerDialog';
 import { FormAlert } from '../../../components/ui/FormAlert';
 import { FormInput } from '../../../components/ui/FormInput';
+import { isApiError } from '../../../lib/api-error';
 import { useSignOutMutation } from '../../auth/api/auth.queries';
 import { useKycCountriesQuery } from '../../kyc/api/kyc.queries';
 import type { KycCountry } from '../../kyc/types/kyc.types';
+import { useChangePasswordMutation } from '../../profile/api/profile.queries';
 import { PrefixedField, SaveBar, SettingsSection, bareInputClass } from '../../profile/components/profile-ui';
-import { fieldMessageId } from '../../profile/components/profile-format';
+import { fieldMessageId, formatDottedDate } from '../../profile/components/profile-format';
 import { useAdminMeQuery, useUpdateAdminMeMutation } from '../api/admin.queries';
 import { AdminLayout } from '../components/AdminLayout';
 import { AdminBreadcrumb } from '../components/AdminUi';
 import { formatIsoDate } from '../utils/admin-format';
+
+const STRONG_PASSWORD = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}$/;
 
 type DialCountry = Pick<KycCountry, 'code' | 'name' | 'dialCode'>;
 
@@ -56,7 +60,11 @@ export function AdminSettingsPage() {
   const countries = countriesData?.length ? countriesData : FALLBACK_COUNTRIES;
   const updateMe = useUpdateAdminMeMutation();
   const signOut = useSignOutMutation();
+  const changePassword = useChangePasswordMutation();
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  const [pwValues, setPwValues] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
+  const [pwErrors, setPwErrors] = useState<Partial<Record<'currentPassword' | 'newPassword' | 'confirmPassword', string>>>({});
+  const [pwChanged, setPwChanged] = useState(false);
 
   const profileForm = useForm<ProfileFormValues>({
     resolver: zodResolver(profileSchema),
@@ -102,6 +110,46 @@ export function AdminSettingsPage() {
     });
   };
 
+  const setPwField = (field: keyof typeof pwValues) => (e: { target: { value: string } }) => {
+    setPwValues((v) => ({ ...v, [field]: e.target.value }));
+    setPwErrors((prev) => ({ ...prev, [field]: undefined }));
+    setPwChanged(false);
+    changePassword.reset();
+  };
+
+  const onChangePasswordSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const next: typeof pwErrors = {};
+    if (!pwValues.currentPassword) next.currentPassword = 'Enter your current password';
+    if (!STRONG_PASSWORD.test(pwValues.newPassword)) {
+      next.newPassword = 'Password must be 8+ chars with upper, lower, number, and symbol';
+    } else if (pwValues.newPassword === pwValues.currentPassword) {
+      next.newPassword = 'Choose a password different from your current one';
+    }
+    if (pwValues.confirmPassword !== pwValues.newPassword) {
+      next.confirmPassword = 'Passwords do not match';
+    }
+    setPwErrors(next);
+    if (Object.keys(next).length) return;
+
+    changePassword.mutate(pwValues, {
+      onSuccess: () => {
+        setPwValues({ currentPassword: '', newPassword: '', confirmPassword: '' });
+        setPwChanged(true);
+      },
+    });
+  };
+
+  const currentPasswordError =
+    pwErrors.currentPassword ??
+    (isApiError(changePassword.error, 401) ? 'Your current password is incorrect' : undefined);
+  const newPasswordError =
+    pwErrors.newPassword ??
+    (isApiError(changePassword.error, 409) ? 'Choose a password different from your current one' : undefined);
+  const otherPwError =
+    changePassword.error && !currentPasswordError && !newPasswordError ? changePassword.error : null;
+  const passwordUpdatedLabel = formatDottedDate(admin?.createdAt);
+
   const initials =
     `${admin?.firstName?.[0] ?? ''}${admin?.lastName?.[0] ?? ''}`.toUpperCase() || 'PA';
   const dialCode = profileForm.watch('dialCode');
@@ -120,7 +168,7 @@ export function AdminSettingsPage() {
         <div className="rounded-[28px] border border-border-subtle bg-surface p-3 sm:p-5">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
             {/* Left Profile Card */}
-            <aside className="rounded-3xl bg-[linear-gradient(180deg,#EAF5FF_0%,#F5FAFF_55%,#FFFFFF00_100%)] p-5 dark:bg-[linear-gradient(180deg,rgba(38,164,255,0.16)_0%,rgba(38,164,255,0.06)_55%,transparent_100%)] sm:p-6 lg:col-span-4">
+            <aside className="min-w-0 rounded-3xl bg-[linear-gradient(180deg,#EAF5FF_0%,#F5FAFF_55%,#FFFFFF00_100%)] p-5 dark:bg-[linear-gradient(180deg,rgba(38,164,255,0.16)_0%,rgba(38,164,255,0.06)_55%,transparent_100%)] sm:p-6 lg:col-span-4">
               {isLoading ? (
                 <div className="space-y-4">
                   <div className="h-20 w-20 animate-pulse rounded-full bg-surface-muted" />
@@ -169,8 +217,8 @@ export function AdminSettingsPage() {
               )}
             </aside>
 
-            {/* Right Personal Details */}
-            <div className="rounded-3xl border border-border-subtle bg-surface-subtle p-2 lg:col-span-8">
+            {/* Right Personal Details & Security */}
+            <div className="min-w-0 space-y-5 rounded-3xl border border-border-subtle bg-surface-subtle p-2 lg:col-span-8">
               <SettingsSection title="Personal details">
                 <form onSubmit={profileForm.handleSubmit(onSaveProfile)} noValidate>
                   <FormAlert error={updateMe.error} fallback="Failed to update profile." className="mb-4" />
@@ -246,6 +294,71 @@ export function AdminSettingsPage() {
                       updateMe.reset();
                     }}
                   />
+                </form>
+              </SettingsSection>
+
+              <SettingsSection title="Security">
+                <form onSubmit={onChangePasswordSubmit} noValidate className="space-y-4">
+                  <div>
+                    <p className="text-sm font-medium text-ink">Password</p>
+                    <p className="mt-0.5 text-xs text-ink-muted">
+                      {pwChanged
+                        ? 'Updated just now'
+                        : passwordUpdatedLabel
+                          ? `Last updated ${passwordUpdatedLabel}`
+                          : 'Use a strong password you do not use elsewhere'}
+                    </p>
+                  </div>
+
+                  <FormAlert error={otherPwError} fallback="Failed to change password." />
+
+                  <FormInput
+                    label="Current Password"
+                    type="password"
+                    autoComplete="current-password"
+                    placeholder="Enter current password"
+                    value={pwValues.currentPassword}
+                    onChange={setPwField('currentPassword')}
+                    error={currentPasswordError}
+                  />
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <FormInput
+                      label="New Password"
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder="Enter new password"
+                      value={pwValues.newPassword}
+                      onChange={setPwField('newPassword')}
+                      error={newPasswordError}
+                    />
+                    <FormInput
+                      label="Confirm New Password"
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder="Re-enter new password"
+                      value={pwValues.confirmPassword}
+                      onChange={setPwField('confirmPassword')}
+                      error={pwErrors.confirmPassword}
+                    />
+                  </div>
+
+                  {pwChanged && (
+                    <p role="status" className="text-xs font-medium text-success">
+                      Password changed successfully.
+                    </p>
+                  )}
+
+                  <div className="pt-1">
+                    <Button
+                      type="submit"
+                      variant="secondary"
+                      isLoading={changePassword.isPending}
+                      className="h-10 border-brand px-5 text-sm text-brand hover:bg-brand-soft"
+                    >
+                      Change password
+                    </Button>
+                  </div>
                 </form>
               </SettingsSection>
             </div>

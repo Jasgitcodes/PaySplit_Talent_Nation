@@ -101,7 +101,7 @@ export function SplitRulesPage() {
         <div className="rounded-3xl border border-border-subtle bg-surface-subtle p-2 sm:p-3">
           <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
             <h2 className="whitespace-nowrap text-lg font-medium text-ink sm:text-xl">All Salary Rules</h2>
-            <div className="flex min-w-0 max-w-full flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="flex w-full min-w-0 max-w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
               <SearchField value={search} onChange={setSearch} />
               <SegmentedControl
                 ariaLabel="Rule status"

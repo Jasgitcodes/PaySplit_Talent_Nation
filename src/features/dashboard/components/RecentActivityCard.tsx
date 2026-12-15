@@ -31,7 +31,7 @@ export function RecentActivityCard() {
     <section className="rounded-3xl border border-border-subtle bg-surface-subtle p-2 sm:p-3">
       <div className="flex flex-wrap items-center justify-between gap-3 px-3 py-2">
         <h2 className="whitespace-nowrap text-lg text-ink sm:text-xl">Recent Activity &amp; Splits</h2>
-        <div className="flex min-w-0 max-w-full flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex w-full min-w-0 max-w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <SearchField value={search} onChange={setSearch} />
           <SegmentedControl ariaLabel="Activity type" value={type} onChange={setType} options={TABS} className="max-w-full overflow-x-auto" />
         </div>
@@ -52,7 +52,7 @@ export function RecentActivityCard() {
       </div>
 
       {query.data && query.data.total > 0 && (
-        <div className="flex items-center justify-between px-3 pb-1 pt-4 text-sm">
+        <div className="flex flex-col gap-2 px-3 pb-1 pt-4 text-sm sm:flex-row sm:items-center sm:justify-between">
           <p className="text-ink-muted">
             Showing {items.length} of {query.data.total.toLocaleString()} activity entries
           </p>

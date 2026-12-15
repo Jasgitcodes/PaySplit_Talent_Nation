@@ -6,7 +6,8 @@ import { cn } from '../../../lib/utils';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { CheckIcon, CloseIcon, CopyIcon } from '../../destinations/components/icons';
 import { useDashboardSummaryQuery } from '../../dashboard/api/dashboard.queries';
-import { useSalaryAccountQuery } from '../api/salary-account.queries';
+import { isSalarySimulationEnabled, useSalaryAccountQuery } from '../api/salary-account.queries';
+import { SimulateCreditForm } from './SimulateCreditForm';
 import { fundingAccounts } from '../api/salary-account.view';
 
 interface AccountDetailsDialogProps {
@@ -124,6 +125,7 @@ export function AccountDetailsDialog({ onClose, onLogOut }: AccountDetailsDialog
               </div>
             </dl>
             <p className="sr-only" aria-live="polite">{copied ? 'Account details copied' : ''}</p>
+            {isSalarySimulationEnabled && <SimulateCreditForm />}
           </>
         ) : (
           <div>

@@ -1,3 +1,4 @@
+import { Pause, Play } from 'lucide-react';
 import { formatKoboShort } from '../../../lib/money';
 import { cn } from '../../../lib/utils';
 import { EmptyState, LoadingRows } from '../../destinations/components/controls';
@@ -5,18 +6,8 @@ import { EditSquareIcon, TrashIcon } from '../../destinations/components/icons';
 import { formatTxDateTime } from '../../transactions/components/transaction-display';
 import type { SplitRuleView } from '../api/split-rule-view';
 
-const PauseIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-    <rect x="5" y="4" width="5" height="16" rx="1" />
-    <rect x="14" y="4" width="5" height="16" rx="1" />
-  </svg>
-);
-
-const PlayIcon = () => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
-    <path d="M7 4.5v15l12-7.5z" />
-  </svg>
-);
+const PauseIcon = () => <Pause size={20} strokeWidth={1.8} aria-hidden="true" />;
+const PlayIcon = () => <Play size={20} strokeWidth={1.8} aria-hidden="true" />;
 
 /** "₦50,000" or "15%" */
 const methodLabel = (rule: SplitRuleView) =>

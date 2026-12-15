@@ -6,9 +6,10 @@ import {
   useAdminUserTransactionsQuery,
 } from '../../api/admin.queries';
 import {
+  AdminActivityIcon,
   AdminBadge,
+  AdminChevronRightIcon,
   AdminEmptyState,
-  AdminEyeIcon,
   AdminPagination,
   AdminRowCheckbox,
   AdminSearchInput,
@@ -47,9 +48,9 @@ export function UserTransactionsTab({ userId }: { userId: string }) {
   return (
     <>
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+        <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <h2 className="text-base font-semibold text-ink">Financial Activity</h2>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <AdminSearchInput
               value={search}
               onChange={(val) => {
@@ -57,7 +58,7 @@ export function UserTransactionsTab({ userId }: { userId: string }) {
                 setPage(1);
               }}
               placeholder="Search"
-              className="w-52 sm:w-64"
+              className="w-full sm:w-64"
             />
             <AdminSegmentedFilter
               options={TYPE_OPTIONS}
@@ -76,7 +77,7 @@ export function UserTransactionsTab({ userId }: { userId: string }) {
           ) : !txPage?.items.length ? (
             <AdminEmptyState message="No transactions found for this user." />
           ) : (
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[720px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border-subtle text-xs font-medium text-ink-muted">
                   <th className="w-10 py-3 pl-4 pr-2">
@@ -106,7 +107,12 @@ export function UserTransactionsTab({ userId }: { userId: string }) {
                     <td className="whitespace-nowrap px-3 py-3.5 font-mono text-xs text-ink-secondary">
                       {tx.reference}
                     </td>
-                    <td className="px-3 py-3.5 font-medium text-ink">{tx.destination}</td>
+                    <td className="px-3 py-3.5 font-medium text-ink">
+                      <div className="flex items-center gap-2.5">
+                        <AdminActivityIcon direction={tx.direction} destination={tx.destination} />
+                        <span>{tx.destination}</span>
+                      </div>
+                    </td>
                     <td className="px-3 py-3.5">
                       <span className="inline-flex rounded-lg border border-border-subtle bg-surface-subtle px-2.5 py-0.5 text-xs text-ink-secondary">
                         {tx.category}
@@ -136,7 +142,7 @@ export function UserTransactionsTab({ userId }: { userId: string }) {
                         aria-label={`View ${tx.reference}`}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink"
                       >
-                        <AdminEyeIcon />
+                        <AdminChevronRightIcon />
                       </button>
                     </td>
                   </tr>

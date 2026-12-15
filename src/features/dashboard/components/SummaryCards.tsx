@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowUp, EyeOff } from 'lucide-react';
 import { formatKoboShort } from '../../../lib/money';
 import { cn } from '../../../lib/utils';
 import { ChevronRightIcon, EyeIcon } from '../../destinations/components/icons';
@@ -9,17 +10,10 @@ import { formatDay } from './dashboard-format';
 const BALANCE_VISIBILITY_KEY = 'paysplit_hide_balance';
 
 const EyeOffIcon = ({ size = 28 }: { size?: number }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a17.6 17.6 0 0 1-2.8 3.8M6.6 6.6C3.9 8.4 2 12 2 12s3.5 7 10 7a9.7 9.7 0 0 0 5.4-1.6" />
-    <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18" />
-  </svg>
+  <EyeOff size={size} strokeWidth={1.8} aria-hidden="true" />
 );
 
-const ArrowUpIcon = () => (
-  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M12 19V5M5 12l7-7 7 7" />
-  </svg>
-);
+const ArrowUpIcon = () => <ArrowUp size={14} strokeWidth={2.2} aria-hidden="true" />;
 
 function StatCard({ title, to, value, children }: { title: string; to: string; value: ReactNode; children: ReactNode }) {
   return (
@@ -67,9 +61,12 @@ export function SummaryCards({ summary, isLoading, onViewAccount }: SummaryCards
 
   if (isLoading || !summary) {
     return (
-      <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr_1fr_1fr]" aria-busy="true">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr]" aria-busy="true">
         {[0, 1, 2, 3].map((i) => (
-          <div key={i} className="h-44 animate-pulse rounded-3xl bg-surface-muted" />
+          <div
+            key={i}
+            className={cn('h-44 animate-pulse rounded-3xl bg-surface-muted', i === 0 && 'sm:col-span-2 lg:col-span-1')}
+          />
         ))}
       </div>
     );
@@ -83,8 +80,8 @@ export function SummaryCards({ summary, isLoading, onViewAccount }: SummaryCards
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-[1.35fr_1fr_1fr_1fr]">
       <div className="flex flex-col justify-center py-2 sm:col-span-2 lg:col-span-1 lg:pr-4">
         <p className="text-base text-ink">Salary Account Balance</p>
-        <div className="mt-3 flex items-center gap-4">
-          <p className="text-[40px] font-bold leading-none tracking-tight text-ink sm:text-5xl" aria-live="polite">
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <p className="min-w-0 break-words text-3xl font-bold leading-none tracking-tight text-ink sm:text-5xl" aria-live="polite">
             {hidden ? '₦ • • • • • •' : formatKoboShort(balance)}
           </p>
           <button

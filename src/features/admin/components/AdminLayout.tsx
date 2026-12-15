@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ChevronDown, LogOut, Search, User } from 'lucide-react';
 import { Avatar } from '../../../components/ui/Avatar';
 import { Button } from '../../../components/ui/Button';
 import { CornerDialog } from '../../../components/ui/CornerDialog';
@@ -123,24 +124,11 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                 aria-expanded={searchOpen}
                 className="flex h-10 w-10 items-center justify-center rounded-xl border border-border-subtle bg-surface text-ink transition-colors hover:bg-surface-subtle"
               >
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.8"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="m20 20-3.5-3.5" />
-                </svg>
+                <Search className="h-[18px] w-[18px]" aria-hidden="true" />
               </button>
 
               {searchOpen && (
-                <div className="absolute right-0 top-12 z-40 w-80 rounded-2xl border border-border-subtle bg-surface p-3 shadow-xl animate-menu-in">
+                <div className="fixed inset-x-4 top-[72px] z-40 rounded-2xl border border-border-subtle bg-surface p-3 shadow-xl animate-menu-in sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-80">
                   <input
                     type="search"
                     autoFocus
@@ -195,26 +183,16 @@ export function AdminLayout({ children }: AdminLayoutProps) {
               >
                 <Avatar src={admin?.profileImageUrl} initials={initials} className="h-7 w-7 text-xs" />
                 <span className="hidden sm:inline">{admin?.firstName || 'Admin'}</span>
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className={cn('text-ink-muted transition-transform', menuOpen && 'rotate-180')}
+                <ChevronDown
+                  className={cn('h-3.5 w-3.5 text-ink-muted transition-transform', menuOpen && 'rotate-180')}
                   aria-hidden="true"
-                >
-                  <path d="m6 9 6 6 6-6" />
-                </svg>
+                />
               </button>
 
               {menuOpen && (
                 <div
                   role="menu"
-                  className="absolute right-0 top-12 z-40 w-64 rounded-2xl border border-border-subtle bg-surface p-2 shadow-xl animate-menu-in"
+                  className="absolute right-0 top-12 z-40 w-64 max-w-[calc(100vw-2rem)] rounded-2xl border border-border-subtle bg-surface p-2 shadow-xl animate-menu-in"
                 >
                   <div className="flex items-center gap-3 border-b border-border-subtle px-3 py-3">
                     <Avatar src={admin?.profileImageUrl} initials={initials} className="h-10 w-10 text-sm" />
@@ -233,21 +211,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                       onClick={() => setMenuOpen(false)}
                       className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm text-ink transition-colors hover:bg-surface-subtle"
                     >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="text-ink-muted"
-                        aria-hidden="true"
-                      >
-                        <circle cx="12" cy="8" r="4" />
-                        <path d="M20 21a8 8 0 0 0-16 0" />
-                      </svg>
+                      <User className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                       Profile
                     </Link>
 
@@ -260,22 +224,7 @@ export function AdminLayout({ children }: AdminLayoutProps) {
                       }}
                       className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-sm text-ink transition-colors hover:bg-surface-subtle"
                     >
-                      <svg
-                        width="16"
-                        height="16"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        className="text-ink-muted"
-                        aria-hidden="true"
-                      >
-                        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
-                        <polyline points="16 17 21 12 16 7" />
-                        <line x1="21" x2="9" y1="12" y2="12" />
-                      </svg>
+                      <LogOut className="h-4 w-4 text-ink-muted" aria-hidden="true" />
                       Sign out
                     </button>
                   </div>

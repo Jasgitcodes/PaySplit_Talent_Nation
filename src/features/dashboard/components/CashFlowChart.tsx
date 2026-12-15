@@ -216,7 +216,7 @@ export function CashFlowChart() {
             )}
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-5">
+        <div className="flex w-full flex-wrap items-center justify-between gap-4 sm:w-auto sm:justify-start sm:gap-5">
           <span className="flex items-center gap-4 text-[15px] text-ink">
             <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-brand-light" />Wallets</span>
             <span className="flex items-center gap-2"><span className="h-2 w-2 rounded-full bg-ink" />Beneficiaries</span>
@@ -241,9 +241,9 @@ export function CashFlowChart() {
           </button>
         </div>
       ) : (
-        <div className={cn('mt-6 flex gap-3', query.isFetching && !query.isLoading && 'opacity-70 transition-opacity')}>
+        <div className={cn('mt-6 flex gap-2 sm:gap-3', query.isFetching && !query.isLoading && 'opacity-70 transition-opacity')}>
           {/* y-axis */}
-          <div className="relative h-72 w-12 shrink-0 text-right text-xs text-ink-secondary sm:h-80" aria-hidden="true">
+          <div className="relative h-72 w-10 shrink-0 text-right text-xs text-ink-secondary sm:h-80 sm:w-12" aria-hidden="true">
             {TICKS.map((t) => (
               <span key={t} className="absolute right-0 -translate-y-1/2" style={{ top: `${((3 - t) / 6) * 84 + 8}%` }}>
                 {tickLabel(t)}

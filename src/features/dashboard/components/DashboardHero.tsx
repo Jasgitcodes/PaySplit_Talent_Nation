@@ -61,7 +61,7 @@ export function DashboardHero({ firstName, fallbackMessage, onCreateWallet, onOp
           Notification carousel. The cards behind peek out ~30% to the right and ~55% below the
           front card; the margins keep that space clear (the hero's overflow-hidden crops the bottom).
         */}
-        <div className="order-1 mb-28 w-full max-w-[340px] sm:mr-24 lg:order-2 lg:mb-0 lg:w-[340px]">
+        <div className="order-1 mb-24 w-full max-w-[260px] sm:mb-28 sm:mr-24 sm:max-w-[340px] lg:order-2 lg:mb-0 lg:w-[340px]">
           <NotificationStack slides={slides} />
         </div>
 

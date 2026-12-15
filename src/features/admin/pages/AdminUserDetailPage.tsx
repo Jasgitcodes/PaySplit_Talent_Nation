@@ -58,29 +58,29 @@ export function AdminUserDetailPage() {
         </div>
 
         {/* User Header Card */}
-        <section className="rounded-2xl border border-border-subtle bg-surface-subtle p-5 sm:p-6">
+        <section className="rounded-2xl bg-surface-subtle p-5 sm:p-6">
           {isLoading ? (
             <div className="flex items-center gap-4">
               <div className="h-16 w-16 animate-pulse rounded-full bg-surface-muted" />
               <div className="space-y-2">
-                <div className="h-6 w-48 animate-pulse rounded bg-surface-muted" />
-                <div className="h-4 w-72 animate-pulse rounded bg-surface-muted" />
+                <div className="h-6 w-48 max-w-full animate-pulse rounded bg-surface-muted" />
+                <div className="h-4 w-48 max-w-full animate-pulse rounded bg-surface-muted sm:w-72" />
               </div>
             </div>
           ) : (
-            <div className="flex flex-wrap items-center gap-4">
-              <Avatar src={user?.profileImageUrl} initials={initials} className="h-16 w-16 text-lg" />
-              <div>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+              <Avatar src={user?.profileImageUrl} initials={initials} className="h-14 w-14 text-base sm:h-16 sm:w-16 sm:text-lg" />
+              <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h2 className="text-xl font-semibold text-ink">{user?.fullName ?? 'Employee'}</h2>
                   <AdminBadge tone={user?.isVerified ? 'success' : 'warning'}>
                     {user?.verificationLabel ?? 'Unverified'}
                   </AdminBadge>
                 </div>
-                <p className="mt-1 text-sm text-ink-secondary">
-                  {user?.email}
-                  {user?.country ? ` • Country: ${user.country}` : ''}
-                  {user?.joinedAt ? ` • Joined: ${formatIsoDate(user.joinedAt)}` : ''}
+                <p className="mt-1 flex flex-wrap items-center gap-x-5 gap-y-1 break-words text-sm text-ink-secondary">
+                  <span className="min-w-0 truncate">{user?.email}</span>
+                  {user?.country && <span>Country: {user.country}</span>}
+                  {user?.joinedAt && <span>Joined: {formatIsoDate(user.joinedAt)}</span>}
                 </p>
               </div>
             </div>
@@ -126,7 +126,11 @@ export function AdminUserDetailPage() {
         </section>
 
         {/* Sub-tabs */}
-        <div role="tablist" aria-label="User details" className="inline-flex flex-wrap gap-1 rounded-xl border border-border-subtle bg-surface-subtle p-1">
+        <div
+          role="tablist"
+          aria-label="User details"
+          className="flex w-full gap-1 overflow-x-auto rounded-xl border border-border-subtle bg-surface-subtle p-1 sm:inline-flex sm:w-auto"
+        >
           {USER_TABS.map((tab) => {
             const active = activeTab === tab.id;
             return (
@@ -137,7 +141,7 @@ export function AdminUserDetailPage() {
                 aria-selected={active}
                 onClick={() => setTab(tab.id)}
                 className={cn(
-                  'rounded-lg px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm',
+                  'shrink-0 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-medium transition-colors sm:text-sm',
                   active
                     ? 'bg-surface text-ink shadow-xs'
                     : 'text-ink-muted hover:text-ink',

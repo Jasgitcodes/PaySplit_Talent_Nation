@@ -45,7 +45,7 @@ export function AllocationSummary({ summary, isLoading, isError, onRetry }: Allo
             {summary.baselineSalary > 0 ? formatKoboShort(summary.baselineSalary) : 'Not set'}
           </p>
         </div>
-        <dl className="flex gap-8 sm:text-right">
+        <dl className="grid grid-cols-2 gap-4 sm:flex sm:gap-8 sm:text-right">
           <div>
             <dt className="text-sm text-ink-secondary">Total Allocated</dt>
             <dd className="mt-1 text-xl font-medium text-ink">{formatKoboShort(summary.totalAllocated)}</dd>

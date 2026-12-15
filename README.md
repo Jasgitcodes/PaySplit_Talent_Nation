@@ -4,7 +4,12 @@ PaySplit splits a user's salary automatically the moment it lands. Each user get
 
 This repository is the web frontend: a single-page app that talks to the PaySplit API (`/api/v1/*`).
 
-**What's in it:** sign-up with email verification and password setup, login and password reset, KYC (profile, BVN/NIN or international ID, camera liveness selfie), the dashboard, transactions with receipts and CSV export, wallets and beneficiaries, split rules, profile and notification settings, and in-app notifications.
+**Live URL:** [https://paysplittn.vercel.app](https://paysplittn.vercel.app)
+
+**What's in it:**
+- **User app:** sign-up with email verification and password setup, login and password reset, KYC (profile, BVN/NIN or international ID, camera liveness selfie), the dashboard, transactions with receipts and CSV export, wallets and beneficiaries, split rules, profile and notification settings, and in-app notifications.
+- **Admin portal (`/admin`):** dedicated admin sign-in (`/admin/login`), platform overview metrics, user management and verification review (with per-user wallets, beneficiaries, split rules, and transactions tabs), salary payments monitoring, and admin settings.
+- **Appearance:** light, dark, and system theme support (`ThemeToggle`), applied pre-paint to avoid flashing.
 
 ---
 
@@ -26,7 +31,7 @@ All variables are read at **build time** (Vite inlines them), so rebuild after c
 | Variable | Required | Description |
 | --- | --- | --- |
 | `VITE_API_BASE_URL` | Yes | API origin, e.g. `https://api.paysplit.ng`. Also added to the Content-Security-Policy `connect-src`. |
-| `VITE_SITE_URL` | In production | Public site origin, no trailing slash. Used for the canonical URL, Open Graph tags and `sitemap.xml`; those are left out when it is empty. |
+| `VITE_SITE_URL` | No | Public site origin, no trailing slash. Used for the canonical URL, Open Graph tags, `robots.txt`, and `sitemap.xml`. Defaults to `https://paysplittn.vercel.app`. |
 | `VITE_SUPPORT_EMAIL` | No | Shows "Contact support" links (landing footer, profile). Hidden when empty. |
 | `VITE_IDLE_TIMEOUT_MINUTES` | No | Signs users out after this many minutes without activity. Default `15`. |
 | `VITE_ENABLE_SALARY_SIMULATION` | No | Shows the dev-only "Simulate salary credit" form. The backend also needs `PAYMENTS_SIMULATION=true`. |
@@ -52,7 +57,7 @@ Before pushing, run `npm run lint && npm test && npm run build`.
 
 `dist/` is a static site. The host must:
 
-1. **Rewrite unknown paths to `/index.html`** so client-side routes such as `/app/transactions` work on refresh.
+1. **Rewrite unknown paths to `/index.html`** so client-side routes such as `/app/transactions` and `/admin` work on refresh. `vercel.json` is already included for Vercel deployments.
 2. **Send the security headers** in [`public/_headers`](public/_headers). Netlify and Cloudflare Pages read that file as-is; on Vercel, Nginx or S3/CloudFront, copy the same headers into the host's config. `frame-ancestors` and HSTS can't be set from the HTML, so this step matters.
 3. **Cache** `/assets/*` forever (file names are content-hashed) and **not** cache `index.html`.
 
@@ -70,6 +75,7 @@ Before pushing, run `npm run lint && npm test && npm run build`.
 | Forms and validation | React Hook Form, Zod 4, `@hookform/resolvers` |
 | Styling | Tailwind CSS 4, with design tokens in `src/styles/globals.css` |
 | Toasts | Goey Toast |
+| Icons | Lucide (`lucide-react`) and custom brand SVGs |
 | Font | Inter Variable, hosted with the app via `@fontsource-variable/inter` |
 | Testing | Vitest, Testing Library, jsdom |
 | Linting | ESLint 10, `typescript-eslint`, `react-hooks`, `react-refresh` |
@@ -80,13 +86,13 @@ Before pushing, run `npm run lint && npm test && npm run build`.
 
 ```
 src/
-  app/                 Router, root layout (titles, toasts), error and 404 pages, providers
+  app/                 Router, root layout (titles, toasts), theme provider (`ThemeContext`), error and 404 pages, providers
   components/
     layout/            AppShell: header, navigation, skip link
     ui/                Shared primitives: Button, FormInput, FormSelect / Combobox (searchable
-                       dropdowns), MoneyInput, FormAlert, CornerDialog…
+                       dropdowns), MoneyInput, FormAlert, CornerDialog, ThemeToggle…
   features/<feature>/  One folder per domain: auth, kyc, dashboard, transactions, wallets,
-    api/               beneficiaries, destinations, split-rules, setup, profile, notifications…
+    api/               beneficiaries, destinations, split-rules, setup, profile, notifications, admin…
       *.api.ts         HTTP calls (one function per endpoint)
       *.normalize.ts   Turn raw API responses into the shapes the UI uses
       *.queries.ts     TanStack Query hooks: query keys, cache invalidation, toast messages
@@ -135,7 +141,7 @@ The API stores every amount in **kobo** (₦1 = 100 kobo). Forms work in naira, 
 
 - The access token lives in `localStorage` when "Remember for 30 days" is ticked, otherwise in `sessionStorage`. The signup setup token only lives for the tab (`src/lib/token-storage.ts`).
 - On load, `/auth/me` restores the session. A **401** on a request that used the stored token ends the session. Any other failure (offline, 5xx) shows a "Try again" screen instead of logging the user out.
-- Route guards (`RouteGuards.tsx`): `GuestRoute` for public pages, `ProtectedRoute` for `/app/*` (it remembers where the user was going and returns them after login), and `AdminRoute` for `/admin`.
+- Route guards (`RouteGuards.tsx`): `GuestRoute` for public pages, `ProtectedRoute` for `/app/*` (it remembers where the user was going and returns them after login), `AdminGuestRoute` for `/admin/login`, and `AdminRoute` for `/admin/*` (checks `isAdminRole`).
 - **Inactivity logout** (`useIdleLogout`) ends signed-in sessions after `VITE_IDLE_TIMEOUT_MINUTES`, kept in sync across tabs.
 
 ### Security
@@ -165,13 +171,16 @@ The UI is mobile-first with Tailwind breakpoints. Below `md` the main navigation
 
 ### SEO
 
-- Meta description, Open Graph and Twitter tags, a canonical URL, a web manifest, `robots.txt` and `sitemap.xml` (both generated at build time from `VITE_SITE_URL`).
+- Meta description, Open Graph and Twitter tags, a canonical URL, a web manifest, `robots.txt`, and `sitemap.xml` (generated at build time by `vite.config.ts` using `VITE_SITE_URL`, defaulting to `https://paysplittn.vercel.app`).
+- `sitemap.xml` indexes the public routes (`/`, `/login`, `/signup`, `/forgot-password`).
 - Each page sets its own `<title>` through the route's `handle.title`.
-- Signed-in pages carry `noindex`, and `/app` and `/admin` are disallowed in `robots.txt`.
+- Signed-in, verification, and admin pages carry `noindex` (`RouteHandle.noindex`), and `/app`, `/admin`, `/welcome`, `/verify-email`, and `/set-password` are disallowed in `robots.txt`.
 
-### Styling
+### Styling and theming
 
 Use the theme tokens in `src/styles/globals.css` rather than hex values: `text-ink`, `text-ink-muted`, `bg-brand`, `border-border-subtle`, `bg-danger-soft`… Enter animations are tokens too: `animate-dialog-in`, `animate-drawer-in`, `animate-menu-in`, `animate-page-in`.
+
+Light, dark, and system themes are managed by `ThemeProvider` (`src/app/ThemeContext.tsx`) and persisted under `paysplit_theme` in `localStorage`. A small inline script in `index.html` applies the `.dark` class before first paint.
 
 ### Testing
 

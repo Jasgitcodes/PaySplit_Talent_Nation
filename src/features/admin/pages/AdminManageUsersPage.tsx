@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { formatKoboShort } from '../../../lib/money';
 import { useDebouncedValue } from '../../../lib/use-debounced-value';
-import { isSalarySimulationEnabled } from '../../salary-account/api/salary-account.queries';
 import { useAdminOverviewQuery, useAdminUsersQuery } from '../api/admin.queries';
 import { AdminLayout } from '../components/AdminLayout';
 import {
@@ -16,8 +15,7 @@ import {
   AdminStatCard,
   AdminTableSkeleton,
 } from '../components/AdminUi';
-import { SimulateSalaryCreditModal } from '../components/SimulateSalaryCreditModal';
-import type { AdminUserRow, VerificationFilter } from '../types/admin.types';
+import type { VerificationFilter } from '../types/admin.types';
 import { formatDateTime, formatOrdinalDay } from '../utils/admin-format';
 
 const VERIFICATION_OPTIONS: { label: string; value: VerificationFilter }[] = [
@@ -35,7 +33,6 @@ export function AdminManageUsersPage() {
   const [verification, setVerification] = useState<VerificationFilter>(
     ['all', 'verified', 'unverified'].includes(initialVerification) ? initialVerification : 'all',
   );
-  const [simulateUser, setSimulateUser] = useState<AdminUserRow | null>(null);
   const debouncedSearch = useDebouncedValue(search.trim(), 250);
 
   const { data: overview, isLoading: overviewLoading } = useAdminOverviewQuery();
@@ -65,7 +62,7 @@ export function AdminManageUsersPage() {
           </div>
         </div>
 
-        <section aria-label="User statistics" className="grid gap-4 sm:grid-cols-3">
+        <section aria-label="User statistics" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <AdminStatCard
             label="Total Users"
             value={overview?.totalUsers ?? 0}
@@ -90,10 +87,10 @@ export function AdminManageUsersPage() {
         </section>
 
         <section className="rounded-[24px] border border-border-subtle bg-surface p-4 sm:p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+          <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <h2 className="text-base font-semibold text-ink">All Employee</h2>
 
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <AdminSearchInput
                 value={search}
                 onChange={(val) => {
@@ -101,7 +98,7 @@ export function AdminManageUsersPage() {
                   setPage(1);
                 }}
                 placeholder="Search"
-                className="w-52 sm:w-64"
+                className="w-full sm:w-64"
               />
               <AdminSegmentedFilter
                 options={VERIFICATION_OPTIONS}
@@ -117,7 +114,7 @@ export function AdminManageUsersPage() {
             ) : !usersPage?.items.length ? (
               <AdminEmptyState message="No employees match the current filter." />
             ) : (
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[920px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-border-subtle text-xs font-medium text-ink-muted">
                     <th className="px-5 py-3">Employee</th>
@@ -171,21 +168,21 @@ export function AdminManageUsersPage() {
                         <div className="inline-flex items-center gap-2">
                           {u.paidThisCycle ? (
                             <AdminBadge tone="success">Paid</AdminBadge>
-                          ) : isSalarySimulationEnabled ? (
+                          ) : (
                             <button
                               type="button"
                               disabled={!u.payInEligible}
                               title={
                                 u.payInEligible
-                                  ? `Simulate salary credit for ${u.fullName}`
+                                  ? 'Test salary pay-in (requires backend admin pay-in endpoint)'
                                   : u.payInReason || 'User is not eligible for salary pay-in'
                               }
-                              onClick={() => setSimulateUser(u)}
-                              className="rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-40"
+                              onClick={() => undefined}
+                              className="rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white transition-opacity disabled:cursor-not-allowed disabled:opacity-40"
                             >
                               Pay salary
                             </button>
-                          ) : null}
+                          )}
                           <Link
                             to={`/admin/users/${u.id}`}
                             aria-label={`View ${u.fullName}`}
@@ -213,8 +210,6 @@ export function AdminManageUsersPage() {
           )}
         </section>
       </div>
-
-      <SimulateSalaryCreditModal user={simulateUser} onClose={() => setSimulateUser(null)} />
     </AdminLayout>
   );
 }

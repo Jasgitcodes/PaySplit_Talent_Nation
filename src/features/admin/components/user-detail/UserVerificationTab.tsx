@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Check, Copy } from 'lucide-react';
 import { formatKoboShort } from '../../../../lib/money';
 import { useAdminUserVerificationQuery } from '../../api/admin.queries';
 import { AdminBadge } from '../AdminUi';
@@ -34,7 +35,7 @@ export function UserVerificationTab({ userId }: { userId: string }) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs text-ink-muted">Account Number:</p>
-                <p className="mt-1 font-mono text-2xl font-semibold tracking-tight text-ink">
+                <p className="mt-1 break-all font-mono text-xl font-semibold tracking-tight text-ink sm:text-2xl">
                   {data?.accountNumber ?? '—'}
                 </p>
               </div>
@@ -42,9 +43,10 @@ export function UserVerificationTab({ userId }: { userId: string }) {
                 type="button"
                 onClick={handleCopy}
                 aria-label="Copy account number"
-                className="rounded-lg border border-border-subtle px-2.5 py-1.5 text-xs font-medium text-ink-secondary hover:bg-surface-subtle hover:text-ink"
+                title={copied ? 'Copied' : 'Copy account number'}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-secondary hover:bg-surface-subtle hover:text-ink"
               >
-                {copied ? 'Copied' : 'Copy'}
+                {copied ? <Check className="h-4 w-4 text-success" aria-hidden="true" /> : <Copy className="h-4 w-4" aria-hidden="true" />}
               </button>
             </div>
 
@@ -94,7 +96,7 @@ export function UserVerificationTab({ userId }: { userId: string }) {
         ) : (
           <div className="mt-4 divide-y divide-border-subtle rounded-xl border border-border-subtle">
             {data.checklist.map((item) => (
-              <div key={item.id} className="flex items-center justify-between gap-4 p-4">
+              <div key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div>
                   <p className="text-sm font-medium text-ink">{item.title}</p>
                   <p className="mt-0.5 text-xs text-ink-muted">

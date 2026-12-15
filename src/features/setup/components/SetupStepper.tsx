@@ -10,16 +10,16 @@ interface SetupStepperProps {
 
 export function SetupStepper({ activeIndex, canSelect, onSelect }: SetupStepperProps) {
   return (
-    <ol className="flex items-start justify-center">
+    <ol className="flex items-start justify-center overflow-x-auto pb-1">
       {SETUP_STEPS.map((step, index) => {
         const isReached = index <= activeIndex;
         // The connector into the next step is blue up to a dot, showing where the user is heading.
         const isConnectorActive = index <= activeIndex + 1;
         const selectable = index !== activeIndex && canSelect(index);
         return (
-          <li key={step.id} className="flex items-start">
+          <li key={step.id} className="flex shrink-0 items-start">
             {index > 0 && (
-              <div aria-hidden="true" className="relative mt-[21px] h-0.5 w-8 sm:w-16">
+              <div aria-hidden="true" className="relative mt-[21px] h-0.5 w-4 sm:w-16">
                 <div className={cn('absolute inset-0 rounded-full', isConnectorActive ? 'bg-brand' : 'bg-border-subtle')} />
                 {index === activeIndex + 1 && (
                   <span className="absolute -right-1 -top-[3px] h-2 w-2 rounded-full bg-brand" />
@@ -31,7 +31,7 @@ export function SetupStepper({ activeIndex, canSelect, onSelect }: SetupStepperP
               disabled={!selectable}
               onClick={() => onSelect(index)}
               aria-current={index === activeIndex ? 'step' : undefined}
-              className="flex w-20 sm:w-24 flex-col items-center text-center disabled:cursor-default"
+              className="flex w-16 flex-col items-center text-center disabled:cursor-default sm:w-24"
             >
               <span
                 className={cn(
@@ -43,8 +43,8 @@ export function SetupStepper({ activeIndex, canSelect, onSelect }: SetupStepperP
               >
                 {step.icon}
               </span>
-              <span className="mt-2 text-[15px] font-medium text-ink">{step.title}</span>
-              <span className={cn('text-xs', index === activeIndex ? 'text-ink' : 'text-ink-secondary')}>
+              <span className="mt-2 text-xs font-medium text-ink sm:text-[15px]">{step.title}</span>
+              <span className={cn('text-[11px] sm:text-xs', index === activeIndex ? 'text-ink' : 'text-ink-secondary')}>
                 {step.subtitle}
               </span>
             </button>

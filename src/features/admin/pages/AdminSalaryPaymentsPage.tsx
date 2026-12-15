@@ -58,9 +58,9 @@ export function AdminSalaryPaymentsPage() {
         </div>
 
         <section className="rounded-2xl border border-border-subtle bg-surface">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border-subtle px-5 py-4">
+          <div className="flex flex-col gap-3 border-b border-border-subtle px-4 py-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-5">
             <h2 className="text-base font-semibold text-ink">Full Salary Ledger</h2>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
               <AdminSearchInput
                 value={search}
                 onChange={(val) => {
@@ -68,7 +68,7 @@ export function AdminSalaryPaymentsPage() {
                   setPage(1);
                 }}
                 placeholder="Search employee or Pay ID"
-                className="w-56 sm:w-64"
+                className="w-full sm:w-64"
               />
               <AdminSegmentedFilter
                 options={STATUS_OPTIONS}
@@ -87,7 +87,7 @@ export function AdminSalaryPaymentsPage() {
             ) : !paymentsPage?.items.length ? (
               <AdminEmptyState message="No salary payments match your filter." />
             ) : (
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[700px] text-left text-sm">
                 <thead>
                   <tr className="border-b border-border-subtle text-xs font-medium text-ink-muted">
                     <th className="px-5 py-3">Employee</th>

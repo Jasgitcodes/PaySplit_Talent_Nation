@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Trash2 } from 'lucide-react';
 import { useDebouncedValue } from '../../../../lib/use-debounced-value';
 import { useAdminUserBeneficiariesQuery } from '../../api/admin.queries';
 import {
@@ -33,9 +34,9 @@ export function UserBeneficiariesTab({ userId }: { userId: string }) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+      <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <h2 className="text-base font-semibold text-ink">All Beneficiary</h2>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <AdminSearchInput
             value={search}
             onChange={(val) => {
@@ -43,7 +44,7 @@ export function UserBeneficiariesTab({ userId }: { userId: string }) {
               setPage(1);
             }}
             placeholder="Search"
-            className="w-52 sm:w-64"
+            className="w-full sm:w-64"
           />
           <AdminSegmentedFilter
             options={STATUS_OPTIONS}
@@ -62,7 +63,7 @@ export function UserBeneficiariesTab({ userId }: { userId: string }) {
         ) : !benPage?.items.length ? (
           <AdminEmptyState message="No beneficiaries found for this user." />
         ) : (
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[680px] text-left text-sm">
             <thead>
               <tr className="border-b border-border-subtle text-xs font-medium text-ink-muted">
                 <th className="w-10 py-3 pl-4 pr-2">
@@ -109,23 +110,9 @@ export function UserBeneficiariesTab({ userId }: { userId: string }) {
                         disabled
                         title="Not available in the admin yet"
                         aria-label={`Delete ${b.name}`}
-                        className="inline-flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg text-ink-muted opacity-40"
+                        className="inline-flex h-8 w-8 cursor-not-allowed items-center justify-center rounded-lg text-danger opacity-40"
                       >
-                        <svg
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.8"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M3 6h18" />
-                          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
-                          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
-                        </svg>
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
                       </button>
                     </div>
                   </td>

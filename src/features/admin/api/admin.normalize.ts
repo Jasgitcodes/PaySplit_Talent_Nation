@@ -102,6 +102,14 @@ export function toAdminProfile(payload: unknown): AdminProfile {
   };
 }
 
+function isSameMonth(value?: string): boolean {
+  if (!value) return false;
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return false;
+  const now = new Date();
+  return d.getUTCFullYear() === now.getUTCFullYear() && d.getUTCMonth() === now.getUTCMonth();
+}
+
 export function toAdminUserRow(payload: unknown): AdminUserRow {
   const r = asRecord(payload);
   const kyc = pickRecord(r, 'kyc', 'verification');
@@ -144,7 +152,8 @@ export function toAdminUserRow(payload: unknown): AdminUserRow {
     payInEligible:
       pickBoolean(r, 'payInEligible') ?? pickBoolean(payIn, 'eligible', 'allowed') ?? false,
     payInReason: pickString(payIn, 'message', 'reason'),
-    paidThisCycle: pickBoolean(r, 'paidThisCycle', 'isPaid') ?? false,
+    paidThisCycle:
+      pickBoolean(r, 'paidThisCycle', 'isPaid') ?? isSameMonth(pickString(r, 'lastPaidAt')),
   };
 }
 

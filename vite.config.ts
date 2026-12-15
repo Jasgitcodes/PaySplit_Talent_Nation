@@ -38,13 +38,13 @@ function contentSecurityPolicy(apiBaseUrl: string): Plugin {
   };
 }
 
-/** Public pages listed in sitemap.xml; everything under /app is signed-in only and disallowed. */
+/** Public pages listed in sitemap.xml; everything under /app and /admin is signed-in only and disallowed. */
 const PUBLIC_PATHS = ['/', '/login', '/signup', '/forgot-password'];
+const DEFAULT_SITE_URL = 'https://paysplittn.vercel.app';
 
 /**
  * Fills the site origin into index.html (canonical / Open Graph) and emits robots.txt and
- * sitemap.xml. Without VITE_SITE_URL the absolute-URL tags are dropped instead of shipping
- * a literal placeholder.
+ * sitemap.xml. Falls back to DEFAULT_SITE_URL when VITE_SITE_URL is unset.
  */
 function siteMetadata(siteUrl: string): Plugin {
   const origin = siteUrl.replace(/\/+$/, '');
@@ -61,7 +61,15 @@ function siteMetadata(siteUrl: string): Plugin {
               .join('\n'),
     },
     generateBundle() {
-      const robots = ['User-agent: *', 'Allow: /', 'Disallow: /app', 'Disallow: /admin', 'Disallow: /welcome'];
+      const robots = [
+        'User-agent: *',
+        'Allow: /',
+        'Disallow: /app',
+        'Disallow: /admin',
+        'Disallow: /welcome',
+        'Disallow: /verify-email',
+        'Disallow: /set-password',
+      ];
       if (origin) robots.push('', `Sitemap: ${origin}/sitemap.xml`);
       this.emitFile({ type: 'asset', fileName: 'robots.txt', source: `${robots.join('\n')}\n` });
 
@@ -83,7 +91,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
-      siteMetadata(env.VITE_SITE_URL ?? ''),
+      siteMetadata(env.VITE_SITE_URL || DEFAULT_SITE_URL),
       contentSecurityPolicy(env.VITE_API_BASE_URL ?? ''),
     ],
     test: {

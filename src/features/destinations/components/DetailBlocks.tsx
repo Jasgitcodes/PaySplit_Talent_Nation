@@ -24,18 +24,18 @@ export function StatCard({
   const body = (
     <>
       <div className="flex items-center justify-between gap-2">
-        <span className="text-lg text-ink">{label}</span>
-        {onClick && <ChevronRightIcon size={22} className="text-ink" />}
+        <span className="text-base text-ink sm:text-lg">{label}</span>
+        {onClick && <ChevronRightIcon size={22} className="shrink-0 text-ink" />}
       </div>
       {value !== undefined && (
-        <p className="mt-8 text-3xl font-semibold tracking-tight text-ink sm:text-[40px] sm:leading-tight">{value}</p>
+        <p className="mt-6 text-2xl font-semibold tracking-tight text-ink sm:mt-8 sm:text-[40px] sm:leading-tight">{value}</p>
       )}
       {caption && <p className="mt-1 text-[15px] text-ink-secondary">{caption}</p>}
       {children}
     </>
   );
   const classes = cn(
-    'flex flex-col rounded-3xl bg-[linear-gradient(180deg,#EAF6FF_0%,#F7FBFF_60%,#FFFFFF_100%)] p-6 text-left dark:border dark:border-border-subtle dark:bg-[linear-gradient(180deg,rgba(38,164,255,0.16)_0%,rgba(38,164,255,0.06)_60%,var(--color-surface)_100%)]',
+    'flex flex-col rounded-3xl bg-[linear-gradient(180deg,#EAF6FF_0%,#F7FBFF_60%,#FFFFFF_100%)] p-5 text-left dark:border dark:border-border-subtle dark:bg-[linear-gradient(180deg,rgba(38,164,255,0.16)_0%,rgba(38,164,255,0.06)_60%,var(--color-surface)_100%)] sm:p-6',
     className,
   );
   return onClick ? (

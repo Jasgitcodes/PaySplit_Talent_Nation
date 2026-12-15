@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { X } from 'lucide-react';
 import { useDialog } from '../../../lib/use-dialog';
 import { useNavigate } from 'react-router-dom';
 import { cn } from '../../../lib/utils';
@@ -64,20 +65,7 @@ export function AuthLayout({
               aria-label="Close"
               className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink transition-colors"
             >
-              <svg
-                width="20"
-                height="20"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                aria-hidden="true"
-              >
-                <line x1="18" y1="6" x2="6" y2="18" />
-                <line x1="6" y1="6" x2="18" y2="18" />
-              </svg>
+              <X className="h-5 w-5" aria-hidden="true" />
             </button>
           )}
           {children}

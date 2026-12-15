@@ -34,9 +34,9 @@ export function UserSplitTab({ userId }: { userId: string }) {
 
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+      <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <h2 className="text-base font-semibold text-ink">All Split Rules</h2>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
           <AdminSearchInput
             value={search}
             onChange={(val) => {
@@ -44,7 +44,7 @@ export function UserSplitTab({ userId }: { userId: string }) {
               setPage(1);
             }}
             placeholder="Search"
-            className="w-52 sm:w-64"
+            className="w-full sm:w-64"
           />
           <AdminSegmentedFilter
             options={STATUS_OPTIONS}
@@ -63,7 +63,7 @@ export function UserSplitTab({ userId }: { userId: string }) {
         ) : !rulesPage?.items.length ? (
           <AdminEmptyState message="No split rules found for this user." />
         ) : (
-          <table className="w-full text-left text-sm">
+          <table className="w-full min-w-[640px] text-left text-sm">
             <thead>
               <tr className="border-b border-border-subtle text-xs font-medium text-ink-muted">
                 <th className="w-10 py-3 pl-4 pr-2">

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronRight, Eye, RefreshCw, Search } from 'lucide-react';
 import { cn } from '../../../lib/utils';
 import { statusToTone, type BadgeTone } from '../utils/admin-format';
 
@@ -53,20 +54,7 @@ export function AdminStatCard({
     <div className="flex h-full min-h-[116px] flex-col justify-between rounded-[20px] border border-border-subtle/60 bg-[linear-gradient(180deg,#EAF6FF_0%,rgba(234,246,255,0.55)_60%,rgba(234,246,255,0)_100%)] p-5 transition-colors hover:border-brand/40 dark:bg-[linear-gradient(180deg,rgba(38,164,255,0.16)_0%,rgba(38,164,255,0.06)_60%,transparent_100%)]">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium text-ink-secondary">{label}</span>
-        <svg
-          width="16"
-          height="16"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="text-ink-muted"
-          aria-hidden="true"
-        >
-          <path d="m9 18 6-6-6-6" />
-        </svg>
+        <ChevronRight className="h-4 w-4 text-ink-muted" aria-hidden="true" />
       </div>
 
       <div className="mt-4">
@@ -75,7 +63,7 @@ export function AdminStatCard({
         ) : (
           <p className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{value}</p>
         )}
-        <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs">
           <span className="text-ink-muted">{subtitle ?? ''}</span>
           {actionLabel && <span className="font-medium text-brand underline">{actionLabel}</span>}
         </div>
@@ -146,21 +134,10 @@ export function AdminSearchInput({
 }) {
   return (
     <div className={cn('relative', className)}>
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinecap="round"
-        strokeLinejoin="round"
+      <Search
+        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
         aria-hidden="true"
-        className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-ink-faint"
-      >
-        <circle cx="11" cy="11" r="7" />
-        <path d="m20 20-3.5-3.5" />
-      </svg>
+      />
       <input
         type="search"
         value={value}
@@ -182,7 +159,7 @@ export function AdminSegmentedFilter<T extends string>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div className="inline-flex rounded-xl border border-border-subtle bg-surface-subtle p-1">
+    <div className="inline-flex max-w-full overflow-x-auto rounded-xl border border-border-subtle bg-surface-subtle p-1">
       {options.map((opt) => {
         const active = opt.value === value;
         return (
@@ -191,7 +168,7 @@ export function AdminSegmentedFilter<T extends string>({
             type="button"
             onClick={() => onChange(opt.value)}
             className={cn(
-              'rounded-lg px-3 py-1 text-xs font-medium transition-colors',
+              'shrink-0 whitespace-nowrap rounded-lg px-3 py-1 text-xs font-medium transition-colors',
               active
                 ? 'bg-surface text-ink shadow-xs'
                 : 'text-ink-muted hover:text-ink',
@@ -203,6 +180,29 @@ export function AdminSegmentedFilter<T extends string>({
       })}
     </div>
   );
+}
+
+type PageToken = number | 'ellipsis-left' | 'ellipsis-right';
+
+function getPaginationTokens(page: number, totalPages: number): PageToken[] {
+  if (totalPages <= 7) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  if (page <= 3) {
+    return [1, 2, 3, 4, 5, 'ellipsis-right', totalPages];
+  }
+  if (page >= totalPages - 2) {
+    return [
+      1,
+      'ellipsis-left',
+      totalPages - 4,
+      totalPages - 3,
+      totalPages - 2,
+      totalPages - 1,
+      totalPages,
+    ];
+  }
+  return [1, 'ellipsis-left', page - 1, page, page + 1, 'ellipsis-right', totalPages];
 }
 
 export function AdminPagination({
@@ -218,12 +218,7 @@ export function AdminPagination({
   shownCount: number;
   onPageChange: (page: number) => void;
 }) {
-  const pages = Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-    if (totalPages <= 5) return i + 1;
-    if (page <= 3) return i + 1;
-    if (page >= totalPages - 2) return totalPages - 4 + i;
-    return page - 2 + i;
-  });
+  const tokens = getPaginationTokens(page, totalPages);
 
   return (
     <div className="flex flex-col items-center justify-between gap-3 px-1 pt-4 text-xs text-ink-muted sm:flex-row">
@@ -232,7 +227,7 @@ export function AdminPagination({
       </span>
 
       {totalPages > 1 && (
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-center gap-1.5">
           <button
             type="button"
             disabled={page <= 1}
@@ -242,21 +237,32 @@ export function AdminPagination({
           >
             ‹
           </button>
-          {pages.map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => onPageChange(p)}
-              className={cn(
-                'flex h-8 w-8 items-center justify-center rounded-full text-xs font-medium transition-colors',
-                p === page
-                  ? 'bg-ink text-surface'
-                  : 'border border-border-subtle bg-surface text-ink hover:bg-surface-subtle',
-              )}
-            >
-              {p}
-            </button>
-          ))}
+          {tokens.map((token) =>
+            typeof token === 'number' ? (
+              <button
+                key={token}
+                type="button"
+                onClick={() => onPageChange(token)}
+                aria-current={token === page ? 'page' : undefined}
+                className={cn(
+                  'flex h-8 min-w-8 items-center justify-center rounded-full px-2 text-xs font-medium transition-colors',
+                  token === page
+                    ? 'bg-ink text-surface'
+                    : 'border border-border-subtle bg-surface text-ink hover:bg-surface-subtle',
+                )}
+              >
+                {token}
+              </button>
+            ) : (
+              <span
+                key={token}
+                aria-hidden="true"
+                className="flex h-8 w-6 items-center justify-center text-ink-muted"
+              >
+                …
+              </span>
+            ),
+          )}
           <button
             type="button"
             disabled={page >= totalPages}
@@ -295,22 +301,7 @@ export function AdminEmptyState({ message }: { message: string }) {
 }
 
 export function AdminEyeIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.8"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
-      <circle cx="12" cy="12" r="3" />
-    </svg>
-  );
+  return <Eye className="h-4 w-4" aria-hidden="true" />;
 }
 
 export function AdminRowCheckbox({ label }: { label: string }) {
@@ -321,5 +312,37 @@ export function AdminRowCheckbox({ label }: { label: string }) {
       onClick={(e) => e.stopPropagation()}
       className="h-4 w-4 rounded border-border text-brand focus:ring-brand"
     />
+  );
+}
+
+export function AdminChevronRightIcon() {
+  return <ChevronRight className="h-4 w-4" aria-hidden="true" />;
+}
+
+export function AdminActivityIcon({
+  direction,
+  destination,
+}: {
+  direction: 'in' | 'out';
+  destination: string;
+}) {
+  const isWallet = destination.toLowerCase().includes('wallet');
+  const toneClass =
+    direction === 'in'
+      ? 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/40 dark:text-emerald-400'
+      : isWallet
+        ? 'bg-sky-50 text-sky-600 dark:bg-sky-950/40 dark:text-sky-400'
+        : 'bg-orange-50 text-orange-600 dark:bg-orange-950/40 dark:text-orange-400';
+
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        'inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full',
+        toneClass,
+      )}
+    >
+      <RefreshCw className="h-3.5 w-3.5" />
+    </span>
   );
 }

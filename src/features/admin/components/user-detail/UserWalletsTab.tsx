@@ -3,9 +3,10 @@ import { formatKoboShort } from '../../../../lib/money';
 import { useDebouncedValue } from '../../../../lib/use-debounced-value';
 import { useAdminUserWalletActivityQuery, useAdminUserWalletsQuery } from '../../api/admin.queries';
 import {
+  AdminActivityIcon,
   AdminBadge,
+  AdminChevronRightIcon,
   AdminEmptyState,
-  AdminEyeIcon,
   AdminPagination,
   AdminRowCheckbox,
   AdminSearchInput,
@@ -23,19 +24,16 @@ const DIRECTION_OPTIONS: { label: string; value: DirectionFilter }[] = [
 
 const WALLET_CARD_STYLES = [
   {
-    bg: 'bg-emerald-50/70 border-emerald-100 dark:bg-emerald-950/20 dark:border-emerald-900/40',
+    bg: 'bg-[linear-gradient(180deg,#E6F8EC_0%,#F4FCF7_55%,#FFFFFF_100%)] dark:bg-[linear-gradient(180deg,rgba(16,185,129,0.16)_0%,rgba(16,185,129,0.04)_100%)]',
     iconBg: 'bg-emerald-600 text-white',
-    bar: 'bg-emerald-600',
   },
   {
-    bg: 'bg-orange-50/70 border-orange-100 dark:bg-orange-950/20 dark:border-orange-900/40',
+    bg: 'bg-[linear-gradient(180deg,#FFEDE5_0%,#FFF7F3_55%,#FFFFFF_100%)] dark:bg-[linear-gradient(180deg,rgba(249,115,22,0.16)_0%,rgba(249,115,22,0.04)_100%)]',
     iconBg: 'bg-orange-500 text-white',
-    bar: 'bg-orange-500',
   },
   {
-    bg: 'bg-violet-50/70 border-violet-100 dark:bg-violet-950/20 dark:border-violet-900/40',
+    bg: 'bg-[linear-gradient(180deg,#F2EAFF_0%,#F9F5FF_55%,#FFFFFF_100%)] dark:bg-[linear-gradient(180deg,rgba(139,92,246,0.16)_0%,rgba(139,92,246,0.04)_100%)]',
     iconBg: 'bg-violet-600 text-white',
-    bar: 'bg-violet-600',
   },
 ];
 
@@ -71,7 +69,7 @@ export function UserWalletsTab({ userId }: { userId: string }) {
             const palette = WALLET_CARD_STYLES[w.colorIndex % WALLET_CARD_STYLES.length];
             const pct = Math.max(0, Math.min(100, w.progressPercent));
             return (
-              <div key={w.id} className={`rounded-2xl border p-5 ${palette.bg}`}>
+              <div key={w.id} className={`rounded-2xl border border-border-subtle/50 p-5 ${palette.bg}`}>
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div
@@ -93,14 +91,18 @@ export function UserWalletsTab({ userId }: { userId: string }) {
                     <span className="text-ink-muted">Target: {formatKoboShort(w.targetKobo)}</span>
                     <span className="font-semibold text-ink">{pct}%</span>
                   </div>
-                  <div className="h-2.5 w-full overflow-hidden rounded-full bg-surface/80 dark:bg-surface-muted">
+                  <div className="relative h-3.5 w-full rounded-full bg-surface-muted/90">
                     <div
-                      className={`h-full rounded-full transition-all ${w.accentHex ? '' : palette.bar}`}
-                      style={{
-                        width: `${pct}%`,
-                        ...(w.accentHex ? { backgroundColor: w.accentHex } : {}),
-                      }}
-                    />
+                      className="relative h-full rounded-full bg-[repeating-linear-gradient(-45deg,#18181b,#18181b_5px,#27272a_5px,#27272a_10px)] transition-all dark:bg-[repeating-linear-gradient(-45deg,#e4e4e7,#e4e4e7_5px,#d4d4d8_5px,#d4d4d8_10px)]"
+                      style={{ width: `${pct}%` }}
+                    >
+                      {pct > 0 && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute right-0 top-1/2 h-5 w-5 -translate-y-1/2 translate-x-1/2 rounded-full border border-border bg-[radial-gradient(circle_at_35%_35%,#ffffff,#d4d4d8)] shadow-sm"
+                        />
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -114,9 +116,9 @@ export function UserWalletsTab({ userId }: { userId: string }) {
       )}
 
       <div>
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+        <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
           <h2 className="text-base font-semibold text-ink">All Wallet Activity</h2>
-          <div className="flex flex-wrap items-center gap-3">
+          <div className="flex w-full flex-col gap-2.5 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
             <AdminSearchInput
               value={search}
               onChange={(val) => {
@@ -124,7 +126,7 @@ export function UserWalletsTab({ userId }: { userId: string }) {
                 setPage(1);
               }}
               placeholder="Search"
-              className="w-52 sm:w-64"
+              className="w-full sm:w-64"
             />
             <AdminSegmentedFilter
               options={DIRECTION_OPTIONS}
@@ -143,7 +145,7 @@ export function UserWalletsTab({ userId }: { userId: string }) {
           ) : !activityPage?.items.length ? (
             <AdminEmptyState message="No wallet activity found." />
           ) : (
-            <table className="w-full text-left text-sm">
+            <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border-subtle text-xs font-medium text-ink-muted">
                   <th className="w-10 py-3 pl-4 pr-2">
@@ -167,7 +169,12 @@ export function UserWalletsTab({ userId }: { userId: string }) {
                     <td className="whitespace-nowrap px-3 py-3.5 font-mono text-xs text-ink-secondary">
                       {item.reference}
                     </td>
-                    <td className="px-3 py-3.5 font-medium text-ink">{item.destination}</td>
+                    <td className="px-3 py-3.5 font-medium text-ink">
+                      <div className="flex items-center gap-2.5">
+                        <AdminActivityIcon direction={item.direction} destination={item.destination} />
+                        <span>{item.destination}</span>
+                      </div>
+                    </td>
                     <td className="px-3 py-3.5">
                       <span className="inline-flex rounded-lg border border-border-subtle bg-surface-subtle px-2.5 py-0.5 text-xs text-ink-secondary">
                         {item.category}
@@ -195,7 +202,7 @@ export function UserWalletsTab({ userId }: { userId: string }) {
                         aria-label={`View ${item.reference}`}
                         className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted opacity-40 cursor-not-allowed"
                       >
-                        <AdminEyeIcon />
+                        <AdminChevronRightIcon />
                       </button>
                     </td>
                   </tr>

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { Search } from 'lucide-react';
 import { Avatar } from '../ui/Avatar';
 import { PaySplitLogo } from '../ui/PaySplitLogo';
 import { ThemeToggleButton } from '../ui/ThemeToggle';
@@ -74,10 +75,7 @@ export function AppShell({ children, fullBleed = false }: AppShellProps) {
 
           <div className="flex items-center gap-2.5">
             <Link to="/app/transactions" aria-label="Search transactions" className={iconButton}>
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <circle cx="11" cy="11" r="7" />
-                <path d="m20 20-3.5-3.5" />
-              </svg>
+              <Search size={20} strokeWidth={1.8} aria-hidden="true" />
             </Link>
 
             <ThemeToggleButton />

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { RefreshCw, Upload } from 'lucide-react';
 import { formatKoboShort } from '../../../lib/money';
 import { useDebouncedValue } from '../../../lib/use-debounced-value';
 import {
@@ -92,14 +93,14 @@ export function AdminOverviewPage() {
         <section className="rounded-[24px] border border-border-subtle bg-surface p-4 sm:p-5">
           <div className="grid gap-5 lg:grid-cols-2">
             {/* Recent Users */}
-            <div className="flex flex-col">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+            <div className="flex min-w-0 flex-col rounded-2xl border border-border-subtle bg-surface p-4">
+              <div className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-base font-semibold text-ink">Recent Users</h2>
                 <AdminSearchInput
                   value={userSearch}
                   onChange={setUserSearch}
                   placeholder="Search"
-                  className="w-44 sm:w-52"
+                  className="w-full sm:w-52"
                 />
               </div>
 
@@ -109,7 +110,7 @@ export function AdminOverviewPage() {
                 ) : !recentUsers?.items.length ? (
                   <AdminEmptyState message="No users found." />
                 ) : (
-                  <table className="w-full text-left text-sm">
+                  <table className="w-full min-w-[540px] text-left text-sm">
                     <thead>
                       <tr className="border-b border-border-subtle text-xs font-medium text-ink-muted">
                         <th className="w-10 py-3 pl-4 pr-2">
@@ -159,7 +160,7 @@ export function AdminOverviewPage() {
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 text-xs">
                 <span className="text-ink-muted">
                   Showing {recentUsers?.items.length ?? 0} of {recentUsers?.total ?? 0} activity entries
                 </span>
@@ -170,14 +171,14 @@ export function AdminOverviewPage() {
             </div>
 
             {/* Recent Salary Payment */}
-            <div className="flex flex-col">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
+            <div className="flex min-w-0 flex-col rounded-2xl border border-border-subtle bg-surface p-4">
+              <div className="flex flex-col gap-3 pb-3 sm:flex-row sm:items-center sm:justify-between">
                 <h2 className="text-base font-semibold text-ink">Recent Salary payment</h2>
                 <AdminSearchInput
                   value={paymentSearch}
                   onChange={setPaymentSearch}
                   placeholder="Search"
-                  className="w-44 sm:w-52"
+                  className="w-full sm:w-52"
                 />
               </div>
 
@@ -187,7 +188,7 @@ export function AdminOverviewPage() {
                 ) : !recentPayments?.items.length ? (
                   <AdminEmptyState message="No salary payments found." />
                 ) : (
-                  <table className="w-full text-left text-sm">
+                  <table className="w-full min-w-[560px] text-left text-sm">
                     <thead>
                       <tr className="border-b border-border-subtle text-xs font-medium text-ink-muted">
                         <th className="py-3 pl-4 pr-3">Employee</th>
@@ -204,9 +205,9 @@ export function AdminOverviewPage() {
                             <div className="flex items-center gap-2.5">
                               <span
                                 aria-hidden="true"
-                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-xs font-semibold text-brand"
+                                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-soft text-brand"
                               >
-                                ₦
+                                <RefreshCw className="h-3.5 w-3.5" />
                               </span>
                               <div className="min-w-0">
                                 <p className="truncate font-medium text-ink">{p.employeeName}</p>
@@ -230,21 +231,7 @@ export function AdminOverviewPage() {
                               aria-label={`View receipt ${p.reference}`}
                               className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-ink-muted hover:bg-surface-muted hover:text-ink"
                             >
-                              <svg
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.8"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                              >
-                                <path d="M12 17V3" />
-                                <path d="m6 11 6 6 6-6" />
-                                <path d="M19 21H5" />
-                              </svg>
+                              <Upload className="h-4 w-4" aria-hidden="true" />
                             </button>
                           </td>
                         </tr>
@@ -254,7 +241,7 @@ export function AdminOverviewPage() {
                 )}
               </div>
 
-              <div className="flex items-center justify-between pt-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-3 text-xs">
                 <span className="text-ink-muted">
                   Showing {recentPayments?.items.length ?? 0} of {recentPayments?.total ?? 0} activity entries
                 </span>
